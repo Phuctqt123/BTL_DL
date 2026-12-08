@@ -1,0 +1,12 @@
+adapters loaded: 72 layers
+A0 exact from seed replay; cos to mean: 0.9740938039671272
+base model: google/flan-t5-base | adapters: tanganke/flan-t5-base_glue-{t}_lora-16
+[test] icw_mix0.5_exact_initmean          FB=85.032 GLUE=76.008 | cola=68.97 mnli=83.34 mrpc=85.37 qnli=91.47 qqp=84.07 rte=86.33 sst2=93.58 stsb=87.14 | 252s
+[full] icw_mix0.5_exact_initmean          FB=83.713 GLUE=75.262 | cola=69.13 mnli=83.10 mrpc=82.84 qnli=90.96 qqp=83.87 rte=81.23 sst2=93.00 stsb=85.58 | 481s
+[test] sub0_mix0.5                        FB=85.499 GLUE=85.359 | mnli=83.66 qqp=84.15 rte=87.05 stsb=87.14 | 210s
+[test] sub1_mix0.5                        FB=87.488 GLUE=87.458 | mnli=83.03 mrpc=89.27 qnli=91.00 stsb=86.66 | 103s
+[test] sub2_mix0.5                        FB=83.035 GLUE=65.062 | cola=68.97 mnli=82.73 mrpc=89.27 qnli=91.18 | 101s
+[test] sub3_mix0.5                        FB=84.320 GLUE=84.255 | mnli=83.21 mrpc=82.93 rte=84.89 stsb=86.25 | 79s
+[test] sub4_mix0.5                        FB=83.100 GLUE=65.810 | cola=69.16 mrpc=86.34 qnli=91.29 rte=85.61 | 52s
+[test] sub5_mix0.5                        FB=89.971 GLUE=89.898 | mrpc=87.80 qnli=90.96 sst2=93.35 stsb=87.77 | 57s
+ALL DONE

@@ -1,0 +1,6 @@
+[dev] icw_tau_exact_initmean_lines0.3 FB=81.864 GLUE=73.934 | cola=69.29 mnli=83.10 mrpc=79.31 qnli=89.80 qqp=83.30 rte=75.36 sst2=91.28 stsb=83.46 | 74s
+[dev] icw_tau_exact_initmean_lines0.5 FB=82.058 GLUE=74.143 | cola=69.29 mnli=83.50 mrpc=79.31 qnli=89.90 qqp=83.20 rte=76.09 sst2=91.74 stsb=83.44 | 75s
+[dev] icw_mix0.5_exact_initmean_lines0.3 FB=82.417 GLUE=74.509 | cola=69.29 mnli=83.70 mrpc=81.28 qnli=89.90 qqp=83.50 rte=76.09 sst2=91.28 stsb=84.30 | 82s
+ALL DONE kaggle/jobs_dev4_local.json
+[test] pretrained                     FB=75.958 GLUE=67.379 | cola=69.16 mnli=56.53 mrpc=76.10 qnli=88.51 qqp=82.19 rte=80.58 sst2=91.74 stsb=62.87 | 268s
+[test] individual                     FB=85.915 GLUE=77.250 | cola=69.16 mnli=82.64 mrpc=89.76 qnli=91.40 qqp=83.97 rte=88.49 sst2=93.12 stsb=88.78 | 296s

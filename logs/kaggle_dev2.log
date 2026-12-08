@@ -1,0 +1,17 @@
+adapters loaded: 72 layers
+[dev] icw_tau_mean_initzero              FB=74.970 GLUE=69.049 | cola=70.44 mnli=34.10 mrpc=77.34 qnli=88.60 qqp=82.00 rte=76.09 sst2=91.28 stsb=79.91 | 62s
+[dev] icw_dA_mean_initzero               FB=79.774 GLUE=72.239 | cola=69.48 mnli=73.30 mrpc=76.35 qnli=89.80 qqp=83.60 rte=76.81 sst2=92.43 stsb=76.42 | 60s
+[dev] icw_tau_mean_initmean              FB=74.378 GLUE=68.472 | cola=70.06 mnli=29.70 mrpc=77.34 qnli=88.40 qqp=82.30 rte=76.09 sst2=91.06 stsb=80.09 | 70s
+[dev] icw_dA_mean_initmean               FB=79.563 GLUE=71.633 | cola=69.29 mnli=72.50 mrpc=76.85 qnli=90.10 qqp=83.60 rte=76.81 sst2=92.43 stsb=74.92 | 66s
+[dev] swudi_a_initmean                   FB=81.342 GLUE=73.722 | cola=69.48 mnli=81.90 mrpc=79.31 qnli=89.40 qqp=82.70 rte=72.46 sst2=91.97 stsb=83.51 | 69s
+[dev] swudi_a_lam0.9                     FB=81.653 GLUE=73.696 | cola=69.29 mnli=82.40 mrpc=78.82 qnli=89.50 qqp=82.80 rte=73.91 sst2=92.43 stsb=84.08 | 69s
+[dev] tikhonov_0.01                      FB=81.949 GLUE=74.856 | cola=70.06 mnli=82.10 mrpc=77.34 qnli=89.90 qqp=82.90 rte=76.81 sst2=92.20 stsb=84.28 | 69s
+[dev] tikhonov_0.05                      FB=81.532 GLUE=73.948 | cola=69.48 mnli=79.30 mrpc=79.31 qnli=89.90 qqp=84.00 rte=74.64 sst2=91.97 stsb=83.65 | 69s
+[dev] blend_swudia_tikh                  FB=81.538 GLUE=74.118 | cola=69.67 mnli=82.20 mrpc=78.82 qnli=89.60 qqp=82.90 rte=73.19 sst2=91.97 stsb=83.95 | 89s
+[dev] blend_tikh_tsvm                    FB=81.828 GLUE=74.350 | cola=69.67 mnli=80.60 mrpc=78.82 qnli=90.40 qqp=83.70 rte=76.09 sst2=91.51 stsb=83.83 | 73s
+[dev] blend3_swudia_tikh_tsvm            FB=82.009 GLUE=74.313 | cola=69.48 mnli=81.40 mrpc=79.31 qnli=90.10 qqp=83.30 rte=76.81 sst2=91.51 stsb=84.15 | 92s
+[dev] blend_swudia_tsvm_lines            FB=81.965 GLUE=74.034 | cola=69.29 mnli=82.50 mrpc=80.30 qnli=89.70 qqp=83.40 rte=75.36 sst2=91.51 stsb=83.66 | 72s
+[dev] blend_swudia_icwdA                 FB=81.453 GLUE=73.931 | cola=69.67 mnli=79.00 mrpc=79.31 qnli=90.10 qqp=82.90 rte=76.09 sst2=91.97 stsb=82.58 | 87s
+[dev] swudi_a_lines_0.7_1.0              FB=81.746 GLUE=73.806 | cola=69.29 mnli=82.80 mrpc=79.80 qnli=89.70 qqp=82.90 rte=73.19 sst2=92.20 stsb=84.09 | 69s
+[dev] swudi_a_lines_0.3_1.0              FB=82.402 GLUE=74.526 | cola=69.29 mnli=83.30 mrpc=81.77 qnli=89.70 qqp=83.70 rte=75.36 sst2=91.97 stsb=84.12 | 69s
+ALL DONE

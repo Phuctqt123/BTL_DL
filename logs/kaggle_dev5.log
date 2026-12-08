@@ -1,0 +1,14 @@
+adapters loaded: 72 layers
+A0 exact from seed replay; cos to mean: 0.9740938039671272
+[dev] icw_base_swudia                    FB=82.381 GLUE=74.464 | cola=69.29 mnli=85.10 mrpc=77.83 qnli=90.00 qqp=84.20 rte=76.09 sst2=92.43 stsb=84.11 | 85s
+[dev] icw_base_tsvm                      FB=82.248 GLUE=74.328 | cola=69.29 mnli=83.50 mrpc=77.34 qnli=90.40 qqp=83.60 rte=76.81 sst2=92.43 stsb=84.61 | 65s
+[dev] icw_initmean_entropy               FB=81.448 GLUE=73.551 | cola=69.29 mnli=79.60 mrpc=76.85 qnli=90.00 qqp=83.60 rte=74.64 sst2=92.43 stsb=85.18 | 62s
+[dev] icw_initmean_rs0.75                FB=81.545 GLUE=73.653 | cola=69.29 mnli=80.50 mrpc=77.34 qnli=90.00 qqp=83.90 rte=74.64 sst2=92.66 stsb=84.03 | 62s
+[dev] icw_initmean_rs1.5                 FB=82.184 GLUE=74.281 | cola=69.29 mnli=83.50 mrpc=77.83 qnli=89.90 qqp=84.10 rte=77.54 sst2=91.51 stsb=83.80 | 62s
+[dev] icw_initmean_rs2.0                 FB=82.127 GLUE=74.239 | cola=69.29 mnli=84.20 mrpc=77.83 qnli=89.70 qqp=84.10 rte=77.54 sst2=91.97 stsb=82.39 | 62s
+[dev] icw_initmean_lam0.9                FB=82.113 GLUE=74.192 | cola=69.29 mnli=83.60 mrpc=77.83 qnli=90.00 qqp=83.50 rte=76.81 sst2=92.20 stsb=83.67 | 62s
+[dev] icw_initmean_lam1.1                FB=82.408 GLUE=74.555 | cola=69.29 mnli=84.10 mrpc=79.31 qnli=90.30 qqp=83.50 rte=76.09 sst2=92.43 stsb=84.25 | 62s
+[dev] blend_icw_swudia                   FB=82.024 GLUE=74.155 | cola=69.29 mnli=83.90 mrpc=78.33 qnli=89.60 qqp=83.80 rte=74.64 sst2=92.43 stsb=84.20 | 83s
+[dev] icw_mix0.5_base_swudia             FB=82.381 GLUE=74.480 | cola=69.29 mnli=84.40 mrpc=79.80 qnli=90.10 qqp=84.00 rte=75.36 sst2=92.20 stsb=83.89 | 87s
+[dev] icw_base_swudia_rs1.5              FB=82.173 GLUE=74.263 | cola=69.29 mnli=84.00 mrpc=77.34 qnli=89.90 qqp=84.50 rte=76.09 sst2=91.97 stsb=84.30 | 82s
+ALL DONE

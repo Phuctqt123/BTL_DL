@@ -1,0 +1,9 @@
+adapters loaded: 72 layers
+A0 exact from seed replay; cos to mean: 0.9740938039671272
+[dev] icw_tau_exact_initzero             FB=82.395 GLUE=74.495 | cola=69.29 mnli=84.00 mrpc=78.33 qnli=90.40 qqp=84.30 rte=76.81 sst2=91.97 stsb=84.06 | 60s
+[dev] icw_dA_exact_initzero              FB=82.184 GLUE=74.283 | cola=69.29 mnli=84.10 mrpc=77.83 qnli=90.10 qqp=83.80 rte=78.26 sst2=91.74 stsb=82.35 | 55s
+[dev] icw_tau_exact_initmean             FB=82.457 GLUE=74.556 | cola=69.29 mnli=84.20 mrpc=78.82 qnli=90.20 qqp=83.90 rte=76.81 sst2=92.43 stsb=84.00 | 62s
+[dev] icw_dA_exact_initmean              FB=82.283 GLUE=74.380 | cola=69.29 mnli=84.10 mrpc=78.33 qnli=90.10 qqp=84.10 rte=78.26 sst2=91.74 stsb=82.35 | 59s
+[dev] icw_mix0.5_exact_initzero          FB=82.468 GLUE=74.586 | cola=69.29 mnli=83.90 mrpc=79.80 qnli=90.50 qqp=83.70 rte=76.09 sst2=92.43 stsb=84.03 | 65s
+[dev] icw_mix0.5_exact_initmean          FB=82.549 GLUE=74.666 | cola=69.29 mnli=83.90 mrpc=80.30 qnli=90.50 qqp=83.80 rte=76.09 sst2=92.43 stsb=84.09 | 68s
+ALL DONE

@@ -1,0 +1,10 @@
+adapters loaded: 72 layers
+A0 exact from seed replay; cos to mean: 0.9740938039671272
+[full] swudi_a                            FB=82.999 GLUE=74.692 | cola=68.94 mnli=80.03 mrpc=83.33 qnli=89.73 qqp=83.26 rte=80.87 sst2=92.55 stsb=85.29 | 421s
+[full] icw_tau_exact_initmean             FB=83.505 GLUE=75.040 | cola=69.13 mnli=82.24 mrpc=83.09 qnli=90.70 qqp=83.55 rte=80.87 sst2=93.00 stsb=85.46 | 421s
+[full] tsv_m_1.0                          FB=82.411 GLUE=74.573 | cola=69.42 mnli=78.49 mrpc=82.60 qnli=90.32 qqp=83.22 rte=78.34 sst2=92.55 stsb=84.36 | 403s
+[full] tikhonov_0.02                      FB=82.892 GLUE=74.985 | cola=69.32 mnli=79.66 mrpc=80.88 qnli=90.04 qqp=83.52 rte=81.23 sst2=92.66 stsb=85.82 | 421s
+[full] individual                         FB=84.639 GLUE=75.983 | cola=69.13 mnli=82.70 mrpc=85.54 qnli=90.94 qqp=84.01 rte=84.48 sst2=92.89 stsb=87.43 | 401s
+[full] ta_0.3                             FB=77.389 GLUE=70.005 | cola=68.84 mnli=55.18 mrpc=78.68 qnli=89.79 qqp=83.67 rte=79.06 sst2=91.51 stsb=72.38 | 401s
+[full] pretrained                         FB=75.735 GLUE=67.175 | cola=69.13 mnli=56.45 mrpc=76.23 qnli=88.45 qqp=82.12 rte=80.14 sst2=91.17 stsb=62.19 | 399s
+ALL DONE

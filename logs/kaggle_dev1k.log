@@ -1,0 +1,45 @@
+adapters loaded: 72 layers
+A0 try failed seed_then_load 42 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 0 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 1 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 1234 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 2024 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 3407 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 123 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 7 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 2023 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 12345 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 2025 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed seed_then_load 100 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 42 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 0 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 1 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 1234 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 2024 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 3407 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 123 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 7 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 2023 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 12345 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 2025 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 try failed load_then_seed 100 ImportError('Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported')
+A0 not recovered; best None
+[dev] pretrained                         FB=75.731 GLUE=67.184 | cola=69.10 mnli=56.90 mrpc=76.35 qnli=87.60 qqp=84.00 rte=79.71 sst2=90.60 stsb=61.59 | 39s
+[dev] individual                         FB=83.421 GLUE=74.770 | cola=69.10 mnli=83.30 mrpc=81.28 qnli=89.70 qqp=84.80 rte=80.43 sst2=92.66 stsb=86.10 | 42s
+[dev] ta_0.3                             FB=76.413 GLUE=69.515 | cola=69.87 mnli=56.60 mrpc=75.86 qnli=90.00 qqp=83.40 rte=73.91 sst2=90.83 stsb=70.84 | 44s
+[dev] tsv_m_1.0                          FB=81.151 GLUE=73.539 | cola=69.48 mnli=79.40 mrpc=79.31 qnli=90.30 qqp=83.40 rte=73.19 sst2=91.28 stsb=82.84 | 46s
+[dev] tikhonov_0.02                      FB=81.897 GLUE=74.641 | cola=69.87 mnli=80.90 mrpc=77.83 qnli=89.80 qqp=83.30 rte=76.81 sst2=92.20 stsb=84.46 | 66s
+[dev] swudi_a                            FB=81.846 GLUE=74.450 | cola=69.67 mnli=82.40 mrpc=80.30 qnli=89.50 qqp=82.60 rte=74.64 sst2=91.74 stsb=83.92 | 64s
+[dev] swudi_t1300_r0.65                  FB=79.863 GLUE=72.588 | cola=69.87 mnli=80.00 mrpc=75.86 qnli=86.60 qqp=82.20 rte=69.57 sst2=92.89 stsb=81.92 | 64s
+[dev] icw_tau_mean                       FB=58.299 GLUE=58.477 | cola=7.10 mnli=2.10 mrpc=78.82 qnli=83.30 qqp=82.20 rte=77.54 sst2=55.28 stsb=80.06 | 66s
+[dev] icw_dA_mean                        FB=78.782 GLUE=71.293 | cola=69.67 mnli=65.20 mrpc=78.33 qnli=90.90 qqp=83.90 rte=76.81 sst2=91.97 stsb=73.47 | 62s
+skip icw_tau_exact (no exact A0)
+skip icw_dA_exact (no exact A0)
+[dev] icw_mix0.5_mean                    FB=80.001 GLUE=72.567 | cola=69.10 mnli=70.70 mrpc=76.85 qnli=89.20 qqp=82.40 rte=76.81 sst2=92.66 stsb=82.29 | 70s
+[dev] swudi_a_initzero                   FB=81.364 GLUE=73.743 | cola=69.48 mnli=81.90 mrpc=79.31 qnli=89.50 qqp=82.80 rte=72.46 sst2=91.97 stsb=83.48 | 62s
+[dev] swudi_a_entropy                    FB=81.667 GLUE=73.984 | cola=69.48 mnli=81.50 mrpc=76.85 qnli=89.70 qqp=83.80 rte=75.36 sst2=92.43 stsb=84.21 | 64s
+[dev] blend_swudia_tsvm                  FB=81.960 GLUE=74.260 | cola=69.48 mnli=81.80 mrpc=78.33 qnli=90.10 qqp=83.10 rte=77.54 sst2=91.51 stsb=83.82 | 68s
+[dev] swudi_a_lines_0.5_1.0              FB=81.884 GLUE=74.008 | cola=69.29 mnli=83.60 mrpc=78.82 qnli=89.50 qqp=83.20 rte=74.64 sst2=91.97 stsb=84.05 | 64s
+[dev] swudi_a_lam0.8                     FB=81.750 GLUE=73.826 | cola=69.29 mnli=82.60 mrpc=77.83 qnli=89.50 qqp=83.20 rte=76.09 sst2=91.97 stsb=83.52 | 64s
+[dev] swudi_a_lam1.2                     FB=78.091 GLUE=70.596 | cola=69.48 mnli=55.80 mrpc=78.82 qnli=88.20 qqp=82.60 rte=73.91 sst2=92.66 stsb=83.26 | 64s
+ALL DONE

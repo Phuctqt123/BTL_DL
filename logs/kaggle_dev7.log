@@ -1,0 +1,36 @@
+adapters loaded: 72 layers
+A0 exact from seed replay; cos to mean: 0.9740938039671272
+base model: google/flan-t5-base | adapters: tanganke/flan-t5-base_glue-{t}_lora-16
+[dev] icw_mix0.25_exact_initmean         FB=82.599 GLUE=74.743 | cola=69.29 mnli=83.60 mrpc=80.30 qnli=90.10 qqp=84.10 rte=76.81 sst2=92.43 stsb=84.17 | 68s
+[dev] icw_mix0.75_exact_initmean         FB=82.083 GLUE=74.185 | cola=69.29 mnli=83.70 mrpc=77.83 qnli=90.40 qqp=83.70 rte=75.36 sst2=92.43 stsb=83.95 | 68s
+[dev] dsub0_swudi_a                      FB=83.712 GLUE=83.628 | mnli=84.20 qqp=85.00 rte=81.16 stsb=84.49 | 38s
+[dev] dsub0_icw                          FB=83.505 GLUE=83.374 | mnli=84.80 qqp=84.90 rte=79.71 stsb=84.61 | 40s
+[dev] dsub0_mix0.5                       FB=83.878 GLUE=83.736 | mnli=84.80 qqp=84.70 rte=81.16 stsb=84.85 | 42s
+[dev] dsub1_swudi_a                      FB=84.190 GLUE=84.243 | mnli=81.00 mrpc=82.76 qnli=88.80 stsb=84.20 | 42s
+[dev] dsub1_icw                          FB=84.685 GLUE=84.639 | mnli=84.40 mrpc=79.80 qnli=90.30 stsb=84.24 | 42s
+[dev] dsub1_mix0.5                       FB=84.951 GLUE=84.922 | mnli=84.50 mrpc=80.79 qnli=90.30 stsb=84.22 | 45s
+[dev] dsub2_swudi_a                      FB=80.464 GLUE=65.192 | cola=69.48 mnli=81.40 mrpc=81.77 qnli=89.20 | 39s
+[dev] dsub2_icw                          FB=80.895 GLUE=65.211 | cola=69.29 mnli=83.50 mrpc=80.79 qnli=90.00 | 40s
+[dev] dsub2_mix0.5                       FB=81.066 GLUE=65.383 | cola=69.29 mnli=83.00 mrpc=81.77 qnli=90.20 | 42s
+[dev] dsub3_swudi_a                      FB=79.982 GLUE=79.987 | mnli=83.40 mrpc=77.83 rte=74.64 stsb=84.06 | 34s
+[dev] dsub3_icw                          FB=81.013 GLUE=80.933 | mnli=84.40 mrpc=77.83 rte=77.54 stsb=84.28 | 34s
+[dev] dsub3_mix0.5                       FB=81.605 GLUE=81.536 | mnli=84.20 mrpc=78.33 rte=79.71 stsb=84.18 | 37s
+[dev] dsub4_swudi_a                      FB=78.436 GLUE=63.862 | cola=69.67 mrpc=81.28 qnli=89.60 rte=73.19 | 31s
+[dev] dsub4_icw                          FB=79.213 GLUE=63.529 | cola=69.29 mrpc=81.77 qnli=89.70 rte=76.09 | 32s
+[dev] dsub4_mix0.5                       FB=78.845 GLUE=62.212 | cola=69.10 mrpc=80.30 qnli=89.90 rte=76.09 | 34s
+[dev] dsub5_swudi_a                      FB=86.748 GLUE=86.767 | mrpc=82.27 qnli=89.00 sst2=91.97 stsb=83.75 | 34s
+[dev] dsub5_icw                          FB=87.097 GLUE=87.002 | mrpc=81.77 qnli=90.40 sst2=92.20 stsb=84.01 | 34s
+[dev] dsub5_mix0.5                       FB=87.402 GLUE=87.362 | mrpc=82.27 qnli=90.50 sst2=92.66 stsb=84.18 | 37s
+[dev] dsub6_swudi_a                      FB=85.994 GLUE=85.962 | mnli=83.30 qnli=90.50 qqp=84.30 stsb=85.88 | 46s
+[dev] dsub6_icw                          FB=86.001 GLUE=85.871 | mnli=84.30 qnli=90.40 qqp=83.90 stsb=85.40 | 47s
+[dev] dsub6_mix0.5                       FB=85.647 GLUE=85.554 | mnli=83.60 qnli=90.20 qqp=84.20 stsb=84.59 | 49s
+[dev] dsub7_swudi_a                      FB=83.598 GLUE=83.598 | mnli=81.70 mrpc=82.27 rte=77.54 sst2=92.89 | 31s
+[dev] dsub7_icw                          FB=83.712 GLUE=83.712 | mnli=83.60 mrpc=81.28 rte=77.54 sst2=92.43 | 32s
+[dev] dsub7_mix0.5                       FB=84.033 GLUE=84.033 | mnli=83.90 mrpc=82.27 rte=77.54 sst2=92.43 | 34s
+[dev] dsub8_swudi_a                      FB=86.923 GLUE=86.923 | mrpc=81.77 qnli=90.00 qqp=82.80 sst2=93.12 | 35s
+[dev] dsub8_icw                          FB=86.605 GLUE=86.605 | mrpc=80.79 qnli=90.00 qqp=83.20 sst2=92.43 | 36s
+[dev] dsub8_mix0.5                       FB=86.785 GLUE=86.785 | mrpc=81.28 qnli=90.00 qqp=83.20 sst2=92.66 | 38s
+[dev] dsub9_swudi_a                      FB=82.588 GLUE=66.874 | cola=69.29 qnli=90.90 qqp=84.40 stsb=85.76 | 39s
+[dev] dsub9_icw                          FB=82.636 GLUE=66.813 | cola=69.29 qnli=90.60 qqp=84.60 stsb=86.05 | 39s
+[dev] dsub9_mix0.5                       FB=82.681 GLUE=66.886 | cola=69.29 qnli=90.70 qqp=84.50 stsb=86.23 | 42s
+ALL DONE

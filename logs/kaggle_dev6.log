@@ -1,0 +1,18 @@
+adapters loaded: 72 layers
+A0 exact from seed replay; cos to mean: 0.9740938039671272
+base model: google/flan-t5-base | adapters: tanganke/flan-t5-base_glue-{t}_lora-16
+[dev] icw_proxyscale                     FB=82.457 GLUE=74.556 | cola=69.29 mnli=84.20 mrpc=78.82 qnli=90.20 qqp=83.90 rte=76.81 sst2=92.43 stsb=84.00 | 75s
+[dev] icw_sqrtB_initmean                 FB=81.952 GLUE=74.071 | cola=69.29 mnli=83.40 mrpc=77.83 qnli=90.00 qqp=83.90 rte=75.36 sst2=91.74 stsb=84.09 | 57s
+[test] sub0_swudi_a                       FB=85.741 GLUE=85.621 | mnli=83.21 qqp=83.84 rte=88.49 stsb=87.42 | 195s
+[test] sub0_icw                           FB=85.652 GLUE=85.496 | mnli=83.70 qqp=84.11 rte=87.05 stsb=87.74 | 200s
+[test] sub1_swudi_a                       FB=86.459 GLUE=86.438 | mnli=80.10 mrpc=89.76 qnli=89.17 stsb=86.82 | 97s
+[test] sub1_icw                           FB=87.217 GLUE=87.171 | mnli=83.26 mrpc=87.80 qnli=90.81 stsb=86.99 | 97s
+[test] sub2_swudi_a                       FB=82.614 GLUE=64.199 | cola=68.58 mnli=81.22 mrpc=90.24 qnli=90.41 | 94s
+[test] sub2_icw                           FB=82.430 GLUE=65.141 | cola=69.16 mnli=82.66 mrpc=86.83 qnli=91.07 | 94s
+[test] sub3_swudi_a                       FB=83.217 GLUE=83.204 | mnli=81.87 mrpc=81.46 rte=82.73 stsb=86.80 | 73s
+[test] sub3_icw                           FB=85.148 GLUE=85.055 | mnli=83.38 mrpc=85.37 rte=84.89 stsb=86.96 | 73s
+[test] sub4_swudi_a                       FB=83.265 GLUE=65.292 | cola=68.97 mrpc=88.29 qnli=90.19 rte=85.61 | 47s
+[test] sub4_icw                           FB=82.807 GLUE=65.518 | cola=69.16 mrpc=85.85 qnli=91.33 rte=84.89 | 50s
+[test] sub5_swudi_a                       FB=89.763 GLUE=89.767 | mrpc=88.78 qnli=89.86 sst2=93.81 stsb=86.60 | 51s
+[test] sub5_icw                           FB=90.030 GLUE=89.951 | mrpc=88.29 qnli=90.70 sst2=93.58 stsb=87.55 | 52s
+ALL DONE
