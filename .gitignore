@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv*/
+adapters_cache/
+kaggle/build/
+kaggle/out/
+results/log.txt
+*.aux
+*.log
+!logs/*.log
+*.out
+*.synctex.gz
+report/*.pdf
+.env
+access_token*

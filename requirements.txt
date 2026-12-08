@@ -1,0 +1,11 @@
+numpy==1.26.4
+scipy
+scikit-learn
+safetensors
+torch==2.5.1
+transformers==4.46.3
+datasets==3.1.0
+pyarrow==17.0.0
+sentencepiece
+huggingface_hub
+matplotlib
