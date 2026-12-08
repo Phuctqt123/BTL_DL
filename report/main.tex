@@ -1,0 +1,339 @@
+% CO3133 Deep Learning and Applications -- Project report
+% Springer LNCS format. Upload this folder to the official Overleaf LNCS template
+% (it provides llncs.cls and splncs04.bst); do not change margins or font sizes.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\A}{A}
+\newcommand{\B}{B}
+
+\begin{document}
+
+\title{Initialization-Corrected Data-Free Merging\texorpdfstring{\\}{ } of LoRA Adapters}
+\titlerunning{Initialization-Corrected LoRA Merging}
+
+\author{\todo{Member 1} \and \todo{Member 2} \and \todo{Member 3} \and \todo{Member 4} \and \todo{Member 5}}
+\authorrunning{\todo{First author} et al.}
+\institute{Faculty of Computer Science and Engineering,\\ Ho Chi Minh City University of Technology (HCMUT), VNU-HCM\\
+\email{\todo{emails}}}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{abstract}
+Data-free model merging combines several task-specific fine-tuned models into one multi-task model without any training data.
+The strongest recent methods (WUDI and its closed-form successor SWUDI) minimize an interference objective in which each task vector $\tau_i$ stands in for the unknown input covariance of its task, assuming that the rows of $\tau_i$ span that task's input subspace.
+We show that this assumption breaks for LoRA adapters: since $\tau_i=s\,B_i A_i$ and $A_i$ barely moves from its random initialization $A_0$, the proxy $\tau_i^\top\tau_i$ is dominated by a random subspace rather than by data.
+On the public FusionBench Flan-T5 GLUE adapters we recover the exact initialization by replaying the PEFT initializer (all adapters share seed~42) and find that on average 56\% of each task vector's energy lies in the 16-dimensional row space of $A_0$.
+We propose \emph{Initialization-Corrected WUDI} (ICW), which replaces the proxy with an average of the original proxy and one built from the learned part $s\,B_i(A_i-A_0)$, keeping SWUDI's closed-form solver unchanged and adding no trained parameters.
+Under a protocol that separates a development split (all design decisions) from a held-out test split, ICW improves over SWUDI-A by $+0.66$ points on the test split (95\% bootstrap CI $[+0.04,+1.29]$) and reaches 83.71 on the full GLUE validation sets of Flan-T5-base (SWUDI-A: 83.00).
+Without any re-tuning it also improves Flan-T5-large (88.77 vs.\ 88.33).
+Gains concentrate on MNLI, QNLI and QQP, while MRPC and RTE do not improve.
+\keywords{Model merging \and LoRA \and Data-free \and Task interference \and Parameter-efficient fine-tuning}
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+Parameter-efficient fine-tuning with LoRA~\cite{hu2022lora} has made it cheap to specialize one open foundation model to many tasks, and public hubs now host thousands of such adapters.
+Serving them separately requires a router and multiple adapter weights at inference time, while multi-task re-training needs the original data, which is often unavailable.
+\emph{Model merging} instead combines the task-specific updates into a single set of weights~\cite{ilharco2023ta,yadav2023ties}.
+Merging is \emph{data-free} when only the weights are used; it then adds no inference cost and raises no data-access issues.
+
+The current state of the art in data-free merging formulates merging, layer by layer, as minimizing the interference that the merged update causes on each task's inputs~\cite{cheng2025wudi}.
+Because inputs are unavailable, WUDI replaces each task's input covariance with $\tau_i^\top\tau_i$, arguing that gradient updates are sums of outer products with the inputs and therefore lie in their span.
+SWUDI~\cite{wei2026swudi} solves the same objective in closed form with spectral filtering and is, to our knowledge, the best reported data-free method on the FusionBench Flan-T5 GLUE LoRA benchmark~\cite{tang2024fusionbench}.
+
+\paragraph{Problem.}
+The span argument holds for full fine-tuning, but a LoRA update $\tau_i=s\,B_iA_i$ only acts through the row space of $A_i$, and $A_i$ stays close to its random initialization $A_0$~\cite{zhu2024asymmetry}.
+Moreover, many public adapters for the same base model are trained from the same seed, so all tasks share the same $A_0$~\cite{alora2025}.
+The proxy then measures a random subspace shared by all tasks rather than each task's inputs.
+
+\paragraph{Research question.}
+\emph{Does removing the random-initialization component from WUDI's input-subspace proxy reduce interference when merging LoRA adapters, without data and without new trained parameters?}
+Our testable hypothesis was: under the same closed-form solver and truncation rule as SWUDI-A, the corrected proxy improves the average GLUE score on a held-out split over SWUDI-A.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item An analysis showing that WUDI's proxy is dominated by the LoRA initialization: on the FusionBench adapters 56\% of the task-vector energy lies in the 16-dimensional row space of $A_0$, against 2\% for a random subspace of the same size (Sec.~\ref{sec:analysis}).
+\item A procedure that recovers the exact $A_0$ by replaying the PEFT initializer; all eight base and all eight large FusionBench adapters were initialized with seed~42 (Sec.~\ref{sec:a0}).
+\item Initialization-Corrected WUDI (ICW), a one-line change to the proxy of WUDI and SWUDI that keeps the closed-form solver (Sec.~\ref{sec:method}).
+\item A leakage-controlled evaluation with a dev/test split, paired bootstrap, ablations, sixteen 4-task subsets and transfer to Flan-T5-large without re-tuning (Sec.~\ref{sec:results}).
+We also report negative results: the naive correction with an estimated $A_0$ collapses, and the gain does not extend to MRPC or RTE.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+\paragraph{Weight-space merging.}
+Task Arithmetic adds scaled task vectors~\cite{ilharco2023ta}; TIES trims small entries and resolves sign conflicts~\cite{yadav2023ties}.
+RegMean solves a closed-form regression using input Gram matrices but requires data~\cite{jin2023regmean}; AdaMerging learns layer-wise coefficients on unlabeled test data~\cite{yang2024adamerging}.
+Spectral methods operate on the singular vectors of per-layer task matrices: TSV-M orthogonalizes task singular vectors~\cite{gargiulo2025tsv} and Iso-C flattens the merged spectrum~\cite{marczak2025isoc}.
+LiNeS scales updates with layer depth~\cite{wang2025lines}.
+
+\paragraph{Interference minimization.}
+WUDI~\cite{cheng2025wudi} minimizes $\sum_i\|\tau_i\|_F^{-2}\|(\tau-\tau_i)\tau_i^\top\|_F^2$ per layer with Adam.
+SWUDI~\cite{wei2026swudi} shows that the iterations act as an implicit spectral filter of the normal equation and replaces them with closed-form filters (SWUDI, and the tuning-free SWUDI-A).
+Both treat $\tau_i^\top\tau_i$ as a fixed input proxy; we change the proxy itself.
+
+\paragraph{Merging LoRA adapters.}
+LoRA updates are less aligned across tasks than full fine-tuning updates, which motivates KnOTS~\cite{stoica2025knots}.
+DO-Merging decouples magnitude and direction and orthogonalizes LoRA factors~\cite{zheng2025domerging}; in a preliminary study we could not reproduce its reported numbers and found errors in its formulation (Appendix~\todo{optional}).
+Studies of LoRA's asymmetry show that $A$ changes little from initialization~\cite{zhu2024asymmetry}, and that similarity between $A$ matrices of different tasks stems from a shared seed~\cite{alora2025}; neither studies merging.
+To our knowledge, the role of the initialization in data-free merging objectives has not been examined.
+
+% ---------------------------------------------------------------------------
+\section{Background: WUDI and SWUDI}
+\label{sec:background}
+Consider one linear layer $y=xW^\top$ of a pretrained model with weight $W_0\in\mathbb{R}^{d_o\times d_i}$ and $N$ task vectors $\tau_i$ (for LoRA, $\tau_i=s\,B_iA_i$ with $B_i\in\mathbb{R}^{d_o\times r}$, $A_i\in\mathbb{R}^{r\times d_i}$, $s=\alpha/r$).
+If $X_i$ collects inputs of task $i$, the interference of a merged update $\tau$ on task $i$ is $\|X_i(\tau-\tau_i)^\top\|_F^2$.
+WUDI replaces the unknown $X_i^\top X_i$ with the trace-normalized proxy $G_i=\tau_i^\top\tau_i/\|\tau_i\|_F^2$:
+\begin{equation}
+\mathcal{L}(\tau)=\sum_{i=1}^N \operatorname{tr}\!\big((\tau-\tau_i)\,G_i\,(\tau-\tau_i)^\top\big).
+\label{eq:wudi}
+\end{equation}
+Setting the gradient to zero gives the normal equation $\tau C = D$ with $C=\sum_i G_i$ and $D=\sum_i\tau_iG_i$.
+$C$ is rank-deficient for LoRA (rank $\le Nr$), so SWUDI-A~\cite{wei2026swudi} eigendecomposes $C=Q\Lambda Q^\top$, keeps the top-$K$ directions with the participation rule $K=\lceil(\sum_k\sqrt{\lambda_k})^2/\sum_k\lambda_k\rceil$, and returns
+\begin{equation}
+\hat\tau = \theta_0 - \theta_0 Q H Q^\top + D\,Q\,H\Lambda^{-1}Q^\top,\qquad H=\operatorname{diag}(\mathbb{1}[k\le K]),
+\label{eq:swudi}
+\end{equation}
+where the base point $\theta_0=\sum_i\tau_i$ is kept on the discarded directions.
+
+% ---------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+\subsection{Why the proxy fails for LoRA}
+\label{sec:analysis}
+Write $A_i=A_0+\Delta A_i$.
+Then $\tau_i=s\,B_iA_0+s\,B_i\Delta A_i$.
+The gradient of the loss w.r.t.\ $A_i$ is $B_i^\top g\,x^\top$, so the rows of $\Delta A_i$ do lie in the span of task-$i$ inputs, as WUDI assumes.
+The rows of $A_0$, however, are random and identical across tasks that share a seed.
+Fig.~\ref{fig:energy} shows the fraction of $\|\tau_i\|_F^2$ that lies in $\operatorname{row}(A_0)$: 0.56 on average (0.37 for STSB up to 0.70 for SST2), whereas a random 16-dimensional subspace of $\mathbb{R}^{768}$ would capture about 0.02.
+WUDI therefore spends much of its effort protecting the outputs of all tasks along one random 16-dimensional subspace that all tasks share.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/energy_init.pdf}
+\caption{Fraction of each task vector's energy inside the row space of the shared random initialization $A_0$, over the 72 LoRA layers of Flan-T5-base. The dotted line is the expected fraction for a random 16-dimensional subspace.}
+\label{fig:energy}
+\end{figure}
+
+\subsection{Recovering the initialization}
+\label{sec:a0}
+The FusionBench adapters do not ship $A_0$.
+PEFT initializes each targeted module in model order (encoder blocks, then decoder blocks; \texttt{q} before \texttt{v}) by constructing \texttt{Linear}$(d_i,r)$ and \texttt{Linear}$(r,d_o)$ (each consuming the random generator) and then re-drawing $A$ with Kaiming-uniform.
+Replaying this sequence after \texttt{torch.manual\_seed($s$)} for a small set of common seeds, $s=42$ reproduces the adapters' $A$ matrices: the cosine similarity between the replayed $A_0$ and the mean of the eight task $A$'s is 0.974 over all 72 layers of Flan-T5-base (0.984 for Flan-T5-large), against $\approx0.01$ for independent draws.
+The task matrices remain at a relative distance $\|A_i-A_0\|_F/\|A_i\|_F$ between 0.21 (SST2) and 0.46 (STSB) from it, which is the learned part.
+
+\subsection{Initialization-Corrected WUDI}
+\label{sec:icw}
+We keep the objective~\eqref{eq:wudi} and the solver~\eqref{eq:swudi} and only change the proxy.
+The learned, input-informative part of the update is $P_i=s\,B_i(A_i-A_0)$, the exact analogue of $\tau_i$ with the initialization removed.
+Because $\operatorname{row}(\Delta A_i)$ can miss input directions that the update still acts on through $A_0$, we average the two trace-normalized estimates:
+\begin{equation}
+G_i^{\mathrm{ICW}} = (1-\beta)\,\frac{\tau_i^\top\tau_i}{\|\tau_i\|_F^2} + \beta\,\frac{P_i^\top P_i}{\|P_i\|_F^2},\qquad \beta=\tfrac12 .
+\label{eq:icw}
+\end{equation}
+$\beta=0$ recovers WUDI's proxy; $\beta=1$ uses the corrected proxy alone.
+Removing $A_0$ moves much of the task energy onto directions that the truncation discards, where the SWUDI base point $\theta_0=\sum_i\tau_i$ applies the unscaled sum of all task vectors, which is known to break Flan-T5 merges (Task Arithmetic with $\lambda\ge0.5$ already collapses MNLI); we therefore use the mean $\theta_0=\frac1N\sum_i\tau_i$.
+The rank rule, the solver and the global scale ($1$) are those of SWUDI-A; ICW adds no trained parameters, and its cost is one $r\times d_i$ subtraction per adapter and layer on top of SWUDI-A.
+
+\begin{algorithm}[t]
+\caption{Initialization-Corrected WUDI (per linear layer)}
+\label{alg:icw}
+\begin{algorithmic}[1]
+\Require LoRA factors $\{(A_i,B_i)\}_{i=1}^N$, scale $s$, initialization $A_0$ (Sec.~\ref{sec:a0}), $\beta=\frac12$
+\State $\tau_i\gets sB_iA_i$, \quad $P_i\gets sB_i(A_i-A_0)$
+\State $G_i\gets (1-\beta)\,\tau_i^\top\tau_i/\|\tau_i\|_F^2+\beta\,P_i^\top P_i/\|P_i\|_F^2$
+\State $C\gets\sum_iG_i$, \quad $D\gets\sum_i\tau_iG_i$, \quad $C=Q\Lambda Q^\top$
+\State $K\gets\lceil(\sum_k\sqrt{\lambda_k})^2/\sum_k\lambda_k\rceil$, \quad $H\gets\operatorname{diag}(\mathbb{1}[k\le K])$
+\State $\theta_0\gets\frac1N\sum_i\tau_i$
+\State \Return $\theta_0-\theta_0QHQ^\top+DQH\Lambda^{-1}Q^\top$
+\end{algorithmic}
+\end{algorithm}
+
+% ---------------------------------------------------------------------------
+\section{Experimental Setup}
+\label{sec:setup}
+\paragraph{Models and adapters.}
+We merge the eight public FusionBench LoRA adapters (rank 16, $\alpha=32$, on the \texttt{q} and \texttt{v} projections; 72 layers) of Flan-T5-base~\cite{chung2022flan,tang2024fusionbench}, each fine-tuned on one GLUE task~\cite{wang2018glue}: CoLA, MNLI, MRPC, QNLI, QQP, RTE, SST-2, STS-B.
+For transfer we use the corresponding Flan-T5-large adapters (144 layers) without changing anything.
+We use public adapters so that our numbers are comparable with published ones; their training data is the GLUE training sets, disjoint from the validation sets used here.
+
+\paragraph{Evaluation protocol.}
+We follow FusionBench: text-to-text generation with its prompts, greedy decoding, exact-match accuracy (Spearman's $\rho$ for STS-B), averaged over the eight tasks.
+FusionBench and the merging papers evaluate on the GLUE validation sets, which they also use to choose hyperparameters.
+To prevent test-set tuning we split every validation set once, stratified by label (seed 2026), into a \emph{dev} half used for every decision (capped at 1{,}000 examples per task, 5{,}047 in total) and a \emph{test} half used only for the final comparison (29{,}910 examples).
+We also report the full validation sets (\emph{full}) for comparison with published numbers.
+We looked at the test half twice: once for the configuration fixed in advance ($\beta=1$) and once for $\beta=\frac12$, which was chosen on dev (Sec.~\ref{sec:subsets}).
+Differences are tested with a paired bootstrap over examples (1{,}000 resamples, within each task).
+
+\paragraph{Baselines.}
+Task Arithmetic ($\lambda=0.3$, FusionBench default), TSV-M ($\lambda=1$), a Tikhonov-regularized closed-form WUDI ($\gamma=0.02\lambda_{\max}$, our earlier variant), SWUDI-A, and the pretrained and individually fine-tuned models.
+SWUDI-A is a line-by-line port of the authors' released code; it reproduces the published score (83.00 vs.\ 82.98).
+
+\paragraph{Compute.}
+Merging runs on CPU in float64 (about one minute per method for Flan-T5-base).
+Evaluation runs in float32 on a single NVIDIA T4 (Kaggle): about 7 minutes per configuration on the full validation sets for Flan-T5-base and 25 minutes for Flan-T5-large.
+Code, job lists, per-example predictions and the split indices are released with the report.
+
+% ---------------------------------------------------------------------------
+\section{Results and Analysis}
+\label{sec:results}
+\subsection{Main results}
+Table~\ref{tab:main} reports Flan-T5-base.
+ICW reaches 85.03 on the test half and 83.71 on the full validation sets, against 84.38 and 83.00 for SWUDI-A.
+The paired bootstrap gives $+0.66$ $[+0.04,+1.29]$ ($P(\Delta>0)=0.983$) on test and $+0.71$ $[+0.26,+1.18]$ ($P=0.997$) on full.
+ICW also improves over the Tikhonov variant ($+0.96$ $[+0.42,+1.54]$ on test) and TSV-M.
+It closes 90\% of the gap between the pretrained model and the individual adapters on the full sets (SWUDI-A: 82\%).
+
+\begin{table}[t]
+\centering
+\caption{Flan-T5-base, eight-task merging. Per-task scores on the full GLUE validation sets (FusionBench protocol) and averages on the dev half, the held-out test half and the full sets. $^\dagger$our port of the released code (paper: 82.98).}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc|ccc}
+\toprule
+Method & CoLA & MNLI & MRPC & QNLI & QQP & RTE & SST2 & STSB & dev & test & full \\
+\midrule
+Pretrained & 69.1 & 56.5 & 76.2 & 88.4 & 82.1 & 80.1 & 91.2 & 62.2 & 75.73 & 75.96 & 75.74 \\
+Individual (upper ref.) & 69.1 & 82.7 & 85.5 & 90.9 & 84.0 & 84.5 & 92.9 & 87.4 & 83.42 & 85.92 & 84.64 \\
+\midrule
+Task Arithmetic & 68.8 & 55.2 & 78.7 & 89.8 & 83.7 & 79.1 & 91.5 & 72.4 & 76.41 & 78.51 & 77.39 \\
+TSV-M & 69.4 & 78.5 & 82.6 & 90.3 & 83.2 & 78.3 & 92.5 & 84.4 & 81.15 & 83.87 & 82.41 \\
+WUDI + Tikhonov & 69.3 & 79.7 & 80.9 & 90.0 & 83.5 & 81.2 & 92.7 & 85.8 & 81.90 & 84.07 & 82.89 \\
+SWUDI-A$^\dagger$ & 68.9 & 80.0 & \textbf{83.3} & 89.7 & 83.3 & 80.9 & 92.5 & 85.3 & 81.85 & 84.38 & 83.00 \\
+\midrule
+ICW, $\beta=1$ & 69.1 & 82.2 & 83.1 & 90.7 & 83.5 & 80.9 & \textbf{93.0} & 85.5 & 82.46 & 84.85 & 83.50 \\
+ICW, $\beta=\frac12$ (ours) & 69.1 & \textbf{83.1} & 82.8 & \textbf{91.0} & \textbf{83.9} & \textbf{81.2} & \textbf{93.0} & 85.6 & \textbf{82.55} & \textbf{85.03} & \textbf{83.71} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Where the gain comes from.}
+Fig.~\ref{fig:delta} breaks the difference to SWUDI-A down by task.
+MNLI ($+3.1$), QNLI ($+1.2$) and QQP ($+0.6$) improve with confidence intervals excluding zero; MRPC ($-0.5$) and RTE ($+0.4$) are within noise, and these two small sets (408 and 277 examples) dominate the variance of the average.
+On MNLI the merged model matches the individual adapter (83.1 vs.\ 82.7).
+The three tasks that benefit have the largest training sets (105k--393k examples); a plausible explanation is that their learned $\Delta A_i$ carry the most input information, but we have not tested this directly.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/per_task_delta.pdf}
+\caption{Per-task difference between ICW ($\beta=\frac12$) and SWUDI-A on the full validation sets, with 95\% paired-bootstrap intervals. Flan-T5-large uses the configuration chosen on Flan-T5-base without re-tuning.}
+\label{fig:delta}
+\end{figure}
+
+\subsection{Ablations}
+Table~\ref{tab:ablation} isolates the components on the test half.
+Changing only SWUDI-A's base point to the mean lowers the score (83.87), so the gain is not a base-point effect.
+Estimating $A_0$ by the mean of the task matrices instead of the exact replay collapses the model (75.36; MNLI drops to 29.3): the mean also removes the drift that all tasks share, which is input information.
+With the estimated $A_0$ and the SWUDI base point $\theta_0=\sum_i\tau_i$ the dev score is 58.3; with the exact $A_0$, zero and mean base points give 82.40 and 82.46 on dev, and we use the mean.
+Using $\Delta A_i^\top\Delta A_i$ without the $B_i$ weighting is close (84.72).
+Fig.~\ref{fig:beta} shows the dev score as a function of $\beta$: any $\beta\in[0.25,1]$ beats SWUDI-A, with a flat optimum between 0.25 and 0.5.
+
+\begin{table}[t]
+\centering
+\caption{Ablations on the held-out test half (Flan-T5-base).}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}\small
+\begin{tabular}{lcc}
+\toprule
+Variant & test avg. & MNLI \\
+\midrule
+SWUDI-A & 84.38 & 80.1 \\
+SWUDI-A, base point $\frac1N\sum\tau_i$ & 83.87 & 80.0 \\
+ICW ($\beta=1$), $A_0$ estimated as mean of $A_i$ & 75.36 & 29.3 \\
+ICW ($\beta=1$), proxy $\Delta A_i^\top\Delta A_i$ & 84.72 & 83.2 \\
+ICW ($\beta=1$), proxy $P_i^\top P_i$ & 84.85 & 82.2 \\
+ICW ($\beta=\frac12$) & \textbf{85.03} & \textbf{83.3} \\
+SWUDI-A + LiNeS depth scaling (0.3$\to$1) & 84.52 & 81.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.45\linewidth]{figures/beta_sweep.pdf}
+\caption{Dev average vs.\ the weight $\beta$ of the corrected proxy (base point: mean). $\beta=0$ is WUDI's proxy.}
+\label{fig:beta}
+\end{figure}
+
+\subsection{Robustness across task combinations}
+\label{sec:subsets}
+To test whether the gain depends on the particular set of eight tasks, we merge random 4-task subsets.
+On ten dev subsets, ICW ($\beta=\frac12$) beats SWUDI-A on 8 (mean $+0.43$) and the $\beta=1$ variant on 8 (mean $+0.15$); this experiment is how we chose $\beta=\frac12$ before evaluating it on test.
+On six test subsets it wins 4 of 6 (mean $+0.39$; differences $-0.24$, $+1.03$, $+0.42$, $+1.10$, $-0.17$, $+0.21$).
+Subsets containing MRPC are where losses occur.
+
+\subsection{Transfer to Flan-T5-large}
+Table~\ref{tab:large} applies all methods to Flan-T5-large with the configurations chosen on Flan-T5-base.
+ICW again ranks first (88.77 vs.\ 88.33 for SWUDI-A; $+0.44$ $[-0.02,+0.90]$, $P=0.967$), with the same per-task pattern: MNLI $+3.1$, STS-B $+1.3$, QQP $+0.6$ and QNLI $+0.6$ are reliable gains, while RTE and MRPC decrease slightly.
+
+\begin{table}[t]
+\centering
+\caption{Flan-T5-large (full validation sets), no re-tuning.}
+\label{tab:large}
+\setlength{\tabcolsep}{3pt}\small
+\begin{tabular}{lccccccccc}
+\toprule
+Method & CoLA & MNLI & MRPC & QNLI & QQP & RTE & SST2 & STSB & Avg. \\
+\midrule
+Pretrained & 73.7 & 56.6 & 82.4 & 91.1 & 85.5 & 85.6 & 94.3 & 87.5 & 82.08 \\
+Individual & 80.2 & 88.5 & 89.2 & 94.4 & 87.2 & 91.7 & 95.2 & 90.9 & 89.65 \\
+\midrule
+Task Arithmetic & 76.9 & 85.4 & 85.3 & 93.9 & 85.8 & 88.1 & 95.2 & 87.8 & 87.30 \\
+TSV-M & 79.1 & 87.7 & 88.2 & 93.9 & 85.8 & 87.0 & 95.8 & 89.1 & 88.32 \\
+WUDI + Tikhonov & 79.9 & 87.0 & 87.0 & 93.5 & 85.5 & 89.2 & 95.4 & 88.6 & 88.27 \\
+SWUDI-A & 80.1 & 85.4 & 88.5 & 93.3 & 85.5 & 89.9 & 95.9 & 88.1 & 88.33 \\
+ICW, $\beta=\frac12$ (ours) & 79.7 & 88.5 & 88.0 & 93.9 & 86.1 & 88.8 & 95.6 & 89.4 & \textbf{88.77} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unsuccessful attempts}
+We report variants explored on dev that did not help:
+the SWUDI filter with the rank ratio and stopping time tuned in~\cite{wei2026swudi} for CLIP (79.86 on dev);
+LiNeS depth scaling on top of ICW (82.06 vs.\ 82.55);
+other truncation rules (entropy; $K$ scaled by 0.75, 1.5 or 2);
+global scales 0.9 and 1.1;
+using the SWUDI-A or TSV-M solution as base point;
+averaging the weights of different merges;
+and a closed-form per-layer rescaling that minimizes the proxy (the optimal scale was 1).
+None improved over ICW on dev by more than noise.
+
+% ---------------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limitations}
+\begin{itemize}
+\item \textbf{Known initialization.} ICW needs $A_0$. We recovered it by replaying a seeded initializer, which requires knowing (or searching) the library, its version and the seed; for adapters from unknown sources this may fail. With an estimated $A_0$ the method collapses.
+\item \textbf{Scope.} We evaluate one benchmark family (Flan-T5 on GLUE, eight tasks) with LoRA on attention projections. Decoder-only LLMs, generative tasks, vision models and adapters trained from different seeds are untested; with independent seeds the shared-subspace effect we exploit should be weaker.
+\item \textbf{Size of the effect.} The improvement over SWUDI-A is about 0.5--0.7 points and comes from three tasks. On MRPC and RTE ICW does not help, and 2 of 6 test subsets favour SWUDI-A.
+\item \textbf{Protocol.} The test half was evaluated twice (Sec.~\ref{sec:setup}); our full-set numbers follow the FusionBench practice and partly overlap with the data used for design decisions.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+Data-free interference minimization rests on the assumption that task vectors reveal their input subspace.
+For LoRA, a large part of the task vector reflects a random and shared initialization instead.
+Recovering that initialization and removing it from the proxy improves SWUDI-A on both Flan-T5-base and Flan-T5-large, with gains on the large tasks and none on the small ones.
+Directions for future work are estimating $A_0$ when the seed is unknown, testing adapters trained from independent seeds, and extending the evaluation to decoder-only models.
+
+\paragraph{Disclosure of AI assistance.}
+\todo{State which parts used AI assistance (e.g.\ translation and language editing of this report, code assistance) as required by the course. The authors remain responsible for all content.}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\end{document}
