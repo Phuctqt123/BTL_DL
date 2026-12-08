@@ -1,0 +1,61 @@
+[
+ {
+  "tag": "swudi_a",
+  "method": "swudi_a",
+  "split": "full"
+ },
+ {
+  "tag": "icw_tau_exact_initmean",
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "split": "full"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "icw_mix0.5_exact_initmean",
+  "split": "full"
+ },
+ {
+  "tag": "tsv_m_1.0",
+  "method": "tsv_m",
+  "kw": {
+   "lam": 1.0
+  },
+  "split": "full"
+ },
+ {
+  "tag": "tikhonov_0.02",
+  "method": "tikhonov",
+  "kw": {
+   "rho": 0.02
+  },
+  "split": "full"
+ },
+ {
+  "tag": "individual",
+  "method": "individual",
+  "split": "full"
+ },
+ {
+  "tag": "ta_0.3",
+  "method": "ta",
+  "kw": {
+   "lam": 0.3
+  },
+  "split": "full"
+ },
+ {
+  "tag": "pretrained",
+  "method": "pretrained",
+  "split": "full"
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {"tag": "swudi_a", "method": "swudi_a"},
+ {"tag": "icw_tau_mean", "method": "icw", "kw": {"proxy": "tau"}, "a0": "mean"},
+ {"tag": "icw_tau_mean_lam0.9", "method": "icw", "kw": {"proxy": "tau", "lam": 0.9}, "a0": "mean"},
+ {"tag": "icw_tau_mean_lam1.1", "method": "icw", "kw": {"proxy": "tau", "lam": 1.1}, "a0": "mean"},
+ {"tag": "icw_mix0.25_mean", "method": "icw_mix", "kw": {"beta": 0.25}, "a0": "mean"},
+ {"tag": "icw_mix0.75_mean", "method": "icw_mix", "kw": {"beta": 0.75}, "a0": "mean"},
+ {"tag": "icw_tau_mean_entropy", "method": "icw", "kw": {"proxy": "tau", "rank_rule": "entropy"}, "a0": "mean"},
+ {"tag": "swudi_a_lines_0.7_1.0", "method": "swudi_a", "lines": [0.7, 1.0]},
+ {"tag": "swudi_a_lines_0.3_1.0", "method": "swudi_a", "lines": [0.3, 1.0]},
+ {"tag": "blend_swudia_icwtau", "method": "blend", "blend": [{"method": "swudi_a", "w": 0.5}, {"method": "icw", "kw": {"proxy": "tau"}, "a0": "mean", "w": 0.5}]},
+ {"tag": "swudi_a_lam0.9", "method": "swudi_a", "kw": {"lam": 0.9}},
+ {"tag": "swudi_a_lam1.1", "method": "swudi_a", "kw": {"lam": 1.1}}
+]

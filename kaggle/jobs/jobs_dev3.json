@@ -1,0 +1,8 @@
+[
+ {"tag": "icw_tau_exact_initzero", "method": "icw", "kw": {"proxy": "tau", "init": "zero"}, "a0": "exact"},
+ {"tag": "icw_dA_exact_initzero", "method": "icw", "kw": {"proxy": "dA", "init": "zero"}, "a0": "exact"},
+ {"tag": "icw_tau_exact_initmean", "method": "icw", "kw": {"proxy": "tau", "init": "mean"}, "a0": "exact"},
+ {"tag": "icw_dA_exact_initmean", "method": "icw", "kw": {"proxy": "dA", "init": "mean"}, "a0": "exact"},
+ {"tag": "icw_mix0.5_exact_initzero", "method": "icw_mix", "kw": {"beta": 0.5, "init": "zero"}, "a0": "exact"},
+ {"tag": "icw_mix0.5_exact_initmean", "method": "icw_mix", "kw": {"beta": 0.5, "init": "mean"}, "a0": "exact"}
+]

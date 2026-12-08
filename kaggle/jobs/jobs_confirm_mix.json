@@ -1,0 +1,118 @@
+[
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "icw_mix0.5_exact_initmean",
+  "split": "test"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "icw_mix0.5_exact_initmean",
+  "split": "full"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub0_mix0.5",
+  "tasks": [
+   "mnli",
+   "qqp",
+   "rte",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub1_mix0.5",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "qnli",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub2_mix0.5",
+  "tasks": [
+   "cola",
+   "mnli",
+   "mrpc",
+   "qnli"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub3_mix0.5",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub4_mix0.5",
+  "tasks": [
+   "cola",
+   "mrpc",
+   "qnli",
+   "rte"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub5_mix0.5",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "sst2",
+   "stsb"
+  ],
+  "split": "test"
+ }
+]

@@ -1,0 +1,17 @@
+[
+ {"tag": "icw_tau_mean_initzero", "method": "icw", "kw": {"proxy": "tau", "init": "zero"}, "a0": "mean"},
+ {"tag": "icw_dA_mean_initzero", "method": "icw", "kw": {"proxy": "dA", "init": "zero"}, "a0": "mean"},
+ {"tag": "icw_tau_mean_initmean", "method": "icw", "kw": {"proxy": "tau", "init": "mean"}, "a0": "mean"},
+ {"tag": "icw_dA_mean_initmean", "method": "icw", "kw": {"proxy": "dA", "init": "mean"}, "a0": "mean"},
+ {"tag": "swudi_a_initmean", "method": "swudi_a", "kw": {"init": "mean"}},
+ {"tag": "swudi_a_lam0.9", "method": "swudi_a", "kw": {"lam": 0.9}},
+ {"tag": "tikhonov_0.01", "method": "tikhonov", "kw": {"rho": 0.01}},
+ {"tag": "tikhonov_0.05", "method": "tikhonov", "kw": {"rho": 0.05}},
+ {"tag": "blend_swudia_tikh", "method": "blend", "blend": [{"method": "swudi_a", "w": 0.5}, {"method": "tikhonov", "kw": {"rho": 0.02}, "w": 0.5}]},
+ {"tag": "blend_tikh_tsvm", "method": "blend", "blend": [{"method": "tikhonov", "kw": {"rho": 0.02}, "w": 0.5}, {"method": "tsv_m", "kw": {"lam": 1.0}, "w": 0.5}]},
+ {"tag": "blend3_swudia_tikh_tsvm", "method": "blend", "blend": [{"method": "swudi_a", "w": 0.3333}, {"method": "tikhonov", "kw": {"rho": 0.02}, "w": 0.3333}, {"method": "tsv_m", "kw": {"lam": 1.0}, "w": 0.3334}]},
+ {"tag": "blend_swudia_tsvm_lines", "method": "blend", "lines": [0.5, 1.0], "blend": [{"method": "swudi_a", "w": 0.5}, {"method": "tsv_m", "kw": {"lam": 1.0}, "w": 0.5}]},
+ {"tag": "blend_swudia_icwdA", "method": "blend", "blend": [{"method": "swudi_a", "w": 0.5}, {"method": "icw", "kw": {"proxy": "dA"}, "a0": "mean", "w": 0.5}]},
+ {"tag": "swudi_a_lines_0.7_1.0", "method": "swudi_a", "lines": [0.7, 1.0]},
+ {"tag": "swudi_a_lines_0.3_1.0", "method": "swudi_a", "lines": [0.3, 1.0]}
+]

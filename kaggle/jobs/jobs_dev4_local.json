@@ -1,0 +1,5 @@
+[
+ {"tag": "icw_tau_exact_initmean_lines0.3", "method": "icw", "kw": {"proxy": "tau", "init": "mean"}, "a0": "exact", "lines": [0.3, 1.0]},
+ {"tag": "icw_tau_exact_initmean_lines0.5", "method": "icw", "kw": {"proxy": "tau", "init": "mean"}, "a0": "exact", "lines": [0.5, 1.0]},
+ {"tag": "icw_mix0.5_exact_initmean_lines0.3", "method": "icw_mix", "kw": {"beta": 0.5, "init": "mean"}, "a0": "exact", "lines": [0.3, 1.0]}
+]

@@ -1,0 +1,20 @@
+[
+ {"tag": "pretrained", "method": "pretrained"},
+ {"tag": "individual", "method": "individual"},
+ {"tag": "ta_0.3", "method": "ta", "kw": {"lam": 0.3}},
+ {"tag": "tsv_m_1.0", "method": "tsv_m", "kw": {"lam": 1.0}},
+ {"tag": "tikhonov_0.02", "method": "tikhonov", "kw": {"rho": 0.02}},
+ {"tag": "swudi_a", "method": "swudi_a"},
+ {"tag": "swudi_t1300_r0.65", "method": "swudi", "kw": {"exp_time": 1300.0, "rank_ratio": 0.65}},
+ {"tag": "icw_tau_mean", "method": "icw", "kw": {"proxy": "tau"}, "a0": "mean"},
+ {"tag": "icw_dA_mean", "method": "icw", "kw": {"proxy": "dA"}, "a0": "mean"},
+ {"tag": "icw_tau_exact", "method": "icw", "kw": {"proxy": "tau"}, "a0": "exact"},
+ {"tag": "icw_dA_exact", "method": "icw", "kw": {"proxy": "dA"}, "a0": "exact"},
+ {"tag": "icw_mix0.5_mean", "method": "icw_mix", "kw": {"beta": 0.5}, "a0": "mean"},
+ {"tag": "swudi_a_initzero", "method": "swudi_a", "kw": {"init": "zero"}},
+ {"tag": "swudi_a_entropy", "method": "swudi_a", "kw": {"rank_rule": "entropy"}},
+ {"tag": "blend_swudia_tsvm", "blend": [{"method": "swudi_a", "w": 0.5}, {"method": "tsv_m", "kw": {"lam": 1.0}, "w": 0.5}], "method": "blend"},
+ {"tag": "swudi_a_lines_0.5_1.0", "method": "swudi_a", "lines": [0.5, 1.0]},
+ {"tag": "swudi_a_lam0.8", "method": "swudi_a", "kw": {"lam": 0.8}},
+ {"tag": "swudi_a_lam1.2", "method": "swudi_a", "kw": {"lam": 1.2}}
+]

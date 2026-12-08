@@ -1,0 +1,420 @@
+[
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.25,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "icw_mix0.25_exact_initmean"
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.75,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "icw_mix0.75_exact_initmean"
+ },
+ {
+  "tag": "dsub0_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "qqp",
+   "rte",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub0_icw",
+  "tasks": [
+   "mnli",
+   "qqp",
+   "rte",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub0_mix0.5",
+  "tasks": [
+   "mnli",
+   "qqp",
+   "rte",
+   "stsb"
+  ]
+ },
+ {
+  "tag": "dsub1_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "qnli",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub1_icw",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "qnli",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub1_mix0.5",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "qnli",
+   "stsb"
+  ]
+ },
+ {
+  "tag": "dsub2_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "cola",
+   "mnli",
+   "mrpc",
+   "qnli"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub2_icw",
+  "tasks": [
+   "cola",
+   "mnli",
+   "mrpc",
+   "qnli"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub2_mix0.5",
+  "tasks": [
+   "cola",
+   "mnli",
+   "mrpc",
+   "qnli"
+  ]
+ },
+ {
+  "tag": "dsub3_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub3_icw",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub3_mix0.5",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "stsb"
+  ]
+ },
+ {
+  "tag": "dsub4_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "cola",
+   "mrpc",
+   "qnli",
+   "rte"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub4_icw",
+  "tasks": [
+   "cola",
+   "mrpc",
+   "qnli",
+   "rte"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub4_mix0.5",
+  "tasks": [
+   "cola",
+   "mrpc",
+   "qnli",
+   "rte"
+  ]
+ },
+ {
+  "tag": "dsub5_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "sst2",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub5_icw",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "sst2",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub5_mix0.5",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "sst2",
+   "stsb"
+  ]
+ },
+ {
+  "tag": "dsub6_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "qnli",
+   "qqp",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub6_icw",
+  "tasks": [
+   "mnli",
+   "qnli",
+   "qqp",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub6_mix0.5",
+  "tasks": [
+   "mnli",
+   "qnli",
+   "qqp",
+   "stsb"
+  ]
+ },
+ {
+  "tag": "dsub7_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "sst2"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub7_icw",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "sst2"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub7_mix0.5",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "sst2"
+  ]
+ },
+ {
+  "tag": "dsub8_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "qqp",
+   "sst2"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub8_icw",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "qqp",
+   "sst2"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub8_mix0.5",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "qqp",
+   "sst2"
+  ]
+ },
+ {
+  "tag": "dsub9_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "cola",
+   "qnli",
+   "qqp",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub9_icw",
+  "tasks": [
+   "cola",
+   "qnli",
+   "qqp",
+   "stsb"
+  ]
+ },
+ {
+  "method": "icw_mix",
+  "kw": {
+   "beta": 0.5,
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "dsub9_mix0.5",
+  "tasks": [
+   "cola",
+   "qnli",
+   "qqp",
+   "stsb"
+  ]
+ }
+]

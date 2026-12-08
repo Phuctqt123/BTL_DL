@@ -1,0 +1,13 @@
+[
+ {"tag": "icw_base_swudia", "method": "icw", "kw": {"proxy": "tau", "base_method": "swudi_a"}, "a0": "exact"},
+ {"tag": "icw_base_tsvm", "method": "icw", "kw": {"proxy": "tau", "base_method": "tsv_m"}, "a0": "exact"},
+ {"tag": "icw_initmean_entropy", "method": "icw", "kw": {"proxy": "tau", "init": "mean", "rank_rule": "entropy"}, "a0": "exact"},
+ {"tag": "icw_initmean_rs0.75", "method": "icw", "kw": {"proxy": "tau", "init": "mean", "rank_scale": 0.75}, "a0": "exact"},
+ {"tag": "icw_initmean_rs1.5", "method": "icw", "kw": {"proxy": "tau", "init": "mean", "rank_scale": 1.5}, "a0": "exact"},
+ {"tag": "icw_initmean_rs2.0", "method": "icw", "kw": {"proxy": "tau", "init": "mean", "rank_scale": 2.0}, "a0": "exact"},
+ {"tag": "icw_initmean_lam0.9", "method": "icw", "kw": {"proxy": "tau", "init": "mean", "lam": 0.9}, "a0": "exact"},
+ {"tag": "icw_initmean_lam1.1", "method": "icw", "kw": {"proxy": "tau", "init": "mean", "lam": 1.1}, "a0": "exact"},
+ {"tag": "blend_icw_swudia", "method": "blend", "blend": [{"method": "icw", "kw": {"proxy": "tau", "init": "mean"}, "a0": "exact", "w": 0.5}, {"method": "swudi_a", "w": 0.5}]},
+ {"tag": "icw_mix0.5_base_swudia", "method": "icw_mix", "kw": {"beta": 0.5, "base_method": "swudi_a"}, "a0": "exact"},
+ {"tag": "icw_base_swudia_rs1.5", "method": "icw", "kw": {"proxy": "tau", "base_method": "swudi_a", "rank_scale": 1.5}, "a0": "exact"}
+]

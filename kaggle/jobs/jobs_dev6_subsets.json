@@ -1,0 +1,183 @@
+[
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "icw_proxyscale",
+  "proxy_scale": true
+ },
+ {
+  "tag": "icw_sqrtB_initmean",
+  "method": "icw",
+  "kw": {
+   "proxy": "sqrtB",
+   "init": "mean"
+  },
+  "a0": "exact"
+ },
+ {
+  "tag": "sub0_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "qqp",
+   "rte",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub0_icw",
+  "tasks": [
+   "mnli",
+   "qqp",
+   "rte",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "tag": "sub1_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "qnli",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub1_icw",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "qnli",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "tag": "sub2_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "cola",
+   "mnli",
+   "mrpc",
+   "qnli"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub2_icw",
+  "tasks": [
+   "cola",
+   "mnli",
+   "mrpc",
+   "qnli"
+  ],
+  "split": "test"
+ },
+ {
+  "tag": "sub3_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub3_icw",
+  "tasks": [
+   "mnli",
+   "mrpc",
+   "rte",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "tag": "sub4_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "cola",
+   "mrpc",
+   "qnli",
+   "rte"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub4_icw",
+  "tasks": [
+   "cola",
+   "mrpc",
+   "qnli",
+   "rte"
+  ],
+  "split": "test"
+ },
+ {
+  "tag": "sub5_swudi_a",
+  "method": "swudi_a",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "sst2",
+   "stsb"
+  ],
+  "split": "test"
+ },
+ {
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "tag": "sub5_icw",
+  "tasks": [
+   "mrpc",
+   "qnli",
+   "sst2",
+   "stsb"
+  ],
+  "split": "test"
+ }
+]

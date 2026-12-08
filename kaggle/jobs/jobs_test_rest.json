@@ -1,0 +1,78 @@
+[
+ {
+  "tag": "ta_0.3",
+  "method": "ta",
+  "kw": {
+   "lam": 0.3
+  },
+  "split": "test"
+ },
+ {
+  "tag": "tsv_m_1.0",
+  "method": "tsv_m",
+  "kw": {
+   "lam": 1.0
+  },
+  "split": "test"
+ },
+ {
+  "tag": "tikhonov_0.02",
+  "method": "tikhonov",
+  "kw": {
+   "rho": 0.02
+  },
+  "split": "test"
+ },
+ {
+  "tag": "swudi_a",
+  "method": "swudi_a",
+  "split": "test"
+ },
+ {
+  "tag": "icw_tau_exact_initmean",
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "split": "test"
+ },
+ {
+  "tag": "swudi_a_initmean",
+  "method": "swudi_a",
+  "kw": {
+   "init": "mean"
+  },
+  "split": "test"
+ },
+ {
+  "tag": "icw_tau_mean_initmean",
+  "method": "icw",
+  "kw": {
+   "proxy": "tau",
+   "init": "mean"
+  },
+  "a0": "mean",
+  "split": "test"
+ },
+ {
+  "tag": "icw_dA_exact_initmean",
+  "method": "icw",
+  "kw": {
+   "proxy": "dA",
+   "init": "mean"
+  },
+  "a0": "exact",
+  "split": "test"
+ },
+ {
+  "tag": "swudi_a_lines_0.3_1.0",
+  "method": "swudi_a",
+  "lines": [
+   0.3,
+   1.0
+  ],
+  "split": "test"
+ }
+]
