@@ -1,6 +1,6 @@
 """Paired bootstrap comparison of two result files on the same split.
 
-    python compare.py results/test/A.json results/test/B.json [--n 2000]
+    python compare.py results/test/A.json results/test/B.json [--n 1000]
 
 Resamples examples within every task (paired: same resample for both methods), recomputes
 each task metric and the 8-task FusionBench average, and reports the mean difference B-A
@@ -40,7 +40,7 @@ def _f(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("a"); ap.add_argument("b"); ap.add_argument("--n", type=int, default=2000)
+    ap.add_argument("a"); ap.add_argument("b"); ap.add_argument("--n", type=int, default=1000)
     args = ap.parse_args()
     A, B = json.loads(Path(args.a).read_text()), json.loads(Path(args.b).read_text())
     split = A["_config"]["split"]

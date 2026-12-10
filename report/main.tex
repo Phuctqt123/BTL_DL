@@ -7,12 +7,10 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\A}{A}
 \newcommand{\B}{B}
 
@@ -21,10 +19,10 @@
 \title{Initialization-Corrected Data-Free Merging\texorpdfstring{\\}{ } of LoRA Adapters}
 \titlerunning{Initialization-Corrected LoRA Merging}
 
-\author{\todo{Member 1} \and \todo{Member 2} \and \todo{Member 3} \and \todo{Member 4} \and \todo{Member 5}}
-\authorrunning{\todo{First author} et al.}
+\author{Dinh Phuc Bui \and Canh Nguyen Nguyen \and Ba Nam Nguyen \and Hong Nhan Pham \and Quang Nhat Pham}
+\authorrunning{D. P. Bui et al.}
 \institute{Faculty of Computer Science and Engineering,\\ Ho Chi Minh City University of Technology (HCMUT), VNU-HCM\\
-\email{\todo{emails}}}
+Student IDs: B. D. Phuc (2312664), N. C. Nguyen (2312357), N. B. Nam (2312167), P. H. Nhan (2312449), P. Q. Nhat (2312485).\\}
 
 \maketitle
 
@@ -87,43 +85,54 @@ Both treat $\tau_i^\top\tau_i$ as a fixed input proxy; we change the proxy itsel
 
 \paragraph{Merging LoRA adapters.}
 LoRA updates are less aligned across tasks than full fine-tuning updates, which motivates KnOTS~\cite{stoica2025knots}.
-DO-Merging decouples magnitude and direction and orthogonalizes LoRA factors~\cite{zheng2025domerging}; in a preliminary study we could not reproduce its reported numbers and found errors in its formulation (Appendix~\todo{optional}).
+DO-Merging decouples magnitude and direction and orthogonalizes LoRA factors~\cite{zheng2025domerging}; in a preliminary study we could not reproduce its reported numbers and found errors in its formulation.
 Studies of LoRA's asymmetry show that $A$ changes little from initialization~\cite{zhu2024asymmetry}, and that similarity between $A$ matrices of different tasks stems from a shared seed~\cite{alora2025}; neither studies merging.
 To our knowledge, the role of the initialization in data-free merging objectives has not been examined.
 
 % ---------------------------------------------------------------------------
 \section{Background: WUDI and SWUDI}
 \label{sec:background}
-Consider one linear layer $y=xW^\top$ of a pretrained model with weight $W_0\in\mathbb{R}^{d_o\times d_i}$ and $N$ task vectors $\tau_i$ (for LoRA, $\tau_i=s\,B_iA_i$ with $B_i\in\mathbb{R}^{d_o\times r}$, $A_i\in\mathbb{R}^{r\times d_i}$, $s=\alpha/r$).
-If $X_i$ collects inputs of task $i$, the interference of a merged update $\tau$ on task $i$ is $\|X_i(\tau-\tau_i)^\top\|_F^2$.
-WUDI replaces the unknown $X_i^\top X_i$ with the trace-normalized proxy $G_i=\tau_i^\top\tau_i/\|\tau_i\|_F^2$:
+Consider one linear layer $y=xW^\top$ of a pretrained model with weight $W_0\in\mathbb{R}^{d_o\times d_i}$ and $N$ task vectors $\tau_i$ (for LoRA, $\tau_i=s\,B_iA_i$ with rank $r$ and scale $s=\alpha/r$).
+Ideally, the merged update $\tau$ should behave like each $\tau_i$ on task $i$'s inputs $X_i$, meaning it minimizes output discrepancy $\|X_i(\tau-\tau_i)^\top\|_F^2$.
+Since inputs are unavailable in data-free merging, WUDI~\cite{cheng2025wudi} relies on the fact that standard fine-tuning updates move along input directions and substitutes the normalized proxy $G_i=\tau_i^\top\tau_i/\|\tau_i\|_F^2$ (keeping all tasks on the same scale):
 \begin{equation}
 \mathcal{L}(\tau)=\sum_{i=1}^N \operatorname{tr}\!\big((\tau-\tau_i)\,G_i\,(\tau-\tau_i)^\top\big).
 \label{eq:wudi}
 \end{equation}
-Setting the gradient to zero gives the normal equation $\tau C = D$ with $C=\sum_i G_i$ and $D=\sum_i\tau_iG_i$.
-$C$ is rank-deficient for LoRA (rank $\le Nr$), so SWUDI-A~\cite{wei2026swudi} eigendecomposes $C=Q\Lambda Q^\top$, keeps the top-$K$ directions with the participation rule $K=\lceil(\sum_k\sqrt{\lambda_k})^2/\sum_k\lambda_k\rceil$, and returns
+
+Minimizing~\eqref{eq:wudi} directly leads to a linear system $\tau C = D$, where $C=\sum_i G_i$ and $D=\sum_i \tau_i G_i$.
+Original WUDI does not solve this system directly: it runs hundreds of slow gradient-descent steps per layer, yet surprisingly beats the exact direct solution.
+SWUDI~\cite{wei2026swudi} identifies why: because $G_i$ is only an approximate stand-in for real inputs, the weakest directions of $C$ (those with tiny eigenvalues) mostly reflect proxy noise, and solving directly amplifies that noise.
+Early-stopped gradient descent avoids this implicitly---it fits the strong, reliable directions first while barely moving along the noisy ones.
+
+SWUDI turns this idea into a fast closed-form step: eigendecompose $C=Q\Lambda Q^\top$, keep only the top-$K$ strong directions via $H=\operatorname{diag}(\mathbb{1}[k\le K])$, and leave the discarded noisy directions at a fallback base point $\theta_0=\sum_i\tau_i$:
 \begin{equation}
-\hat\tau = \theta_0 - \theta_0 Q H Q^\top + D\,Q\,H\Lambda^{-1}Q^\top,\qquad H=\operatorname{diag}(\mathbb{1}[k\le K]),
+\hat\tau = \theta_0(I - Q H Q^\top) + D\,Q\,H\Lambda^{-1}Q^\top.
 \label{eq:swudi}
 \end{equation}
-where the base point $\theta_0=\sum_i\tau_i$ is kept on the discarded directions.
+In plain terms, on the $K$ strongest directions it solves the interference objective, while on the remaining directions it falls back to $\theta_0$ instead of amplifying noise.
+While SWUDI adds a tunable soft filter, its parameter-free version \textbf{SWUDI-A} picks $K$ automatically per layer using $K=\lceil(\sum_k\sqrt{\lambda_k})^2/\sum_k\lambda_k\rceil$, matching or improving on iterative WUDI without gradient steps or manual tuning.
 
 % ---------------------------------------------------------------------------
 \section{Method}
 \label{sec:method}
 \subsection{Why the proxy fails for LoRA}
 \label{sec:analysis}
-Write $A_i=A_0+\Delta A_i$.
-Then $\tau_i=s\,B_iA_0+s\,B_i\Delta A_i$.
-The gradient of the loss w.r.t.\ $A_i$ is $B_i^\top g\,x^\top$, so the rows of $\Delta A_i$ do lie in the span of task-$i$ inputs, as WUDI assumes.
-The rows of $A_0$, however, are random and identical across tasks that share a seed.
-Fig.~\ref{fig:energy} shows the fraction of $\|\tau_i\|_F^2$ that lies in $\operatorname{row}(A_0)$: 0.56 on average (0.37 for STSB up to 0.70 for SST2), whereas a random 16-dimensional subspace of $\mathbb{R}^{768}$ would capture about 0.02.
-WUDI therefore spends much of its effort protecting the outputs of all tasks along one random 16-dimensional subspace that all tasks share.
+Write $A_i=A_0+\Delta A_i$, so each LoRA update splits into $\tau_i = s\,B_i A_0 + s\,B_i\Delta A_i$.
+During fine-tuning, the learned change $\Delta A_i$ is driven by task-$i$'s inputs, matching WUDI's assumption.
+However, $A_i$ stays close to its random starting matrix $A_0$~\cite{zhu2024asymmetry}; even if $A_i$ barely moved at all, training $B_i$ alone still produces a large $s\,B_i A_0$ component whose input directions come purely from the random initialization rather than from task data.
 
-\begin{figure}[t]
+Fig.~\ref{fig:energy} measures what share of each task vector's energy falls inside the 16-dimensional row space of $A_0$ across all 72 LoRA layers of Flan-T5-base.
+In 768 dimensions, a random 16-dimensional subspace would capture only $16/768\approx 2\%$ (dotted line).
+Instead, every task's boxplot sits far above this baseline: 56\% of the energy on average lies in $A_0$'s subspace (ranging from 37\% on STS-B, where $A_i$ moves furthest from $A_0$, up to 70\% on SST-2, with QNLI and QQP similarly high).
+
+Because all eight adapters start from the same random seed, they share the exact same $A_0$.
+When WUDI and SWUDI-A sum the proxies ($C=\sum_i G_i$), every task puts most of its weight onto the \emph{same} 16 random directions.
+As a result, the solver spends much of its capacity---and its top-$K$ filter---protecting one shared random subspace instead of the input directions actually learned in $\Delta A_i$.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.62\linewidth]{figures/energy_init.pdf}
+\includegraphics[width=0.56\linewidth]{figures/energy_init.pdf}
 \caption{Fraction of each task vector's energy inside the row space of the shared random initialization $A_0$, over the 72 LoRA layers of Flan-T5-base. The dotted line is the expected fraction for a random 16-dimensional subspace.}
 \label{fig:energy}
 \end{figure}
@@ -148,7 +157,7 @@ $\beta=0$ recovers WUDI's proxy; $\beta=1$ uses the corrected proxy alone.
 Removing $A_0$ moves much of the task energy onto directions that the truncation discards, where the SWUDI base point $\theta_0=\sum_i\tau_i$ applies the unscaled sum of all task vectors, which is known to break Flan-T5 merges (Task Arithmetic with $\lambda\ge0.5$ already collapses MNLI); we therefore use the mean $\theta_0=\frac1N\sum_i\tau_i$.
 The rank rule, the solver and the global scale ($1$) are those of SWUDI-A; ICW adds no trained parameters, and its cost is one $r\times d_i$ subtraction per adapter and layer on top of SWUDI-A.
 
-\begin{algorithm}[t]
+\begin{algorithm}[H]
 \caption{Initialization-Corrected WUDI (per linear layer)}
 \label{alg:icw}
 \begin{algorithmic}[1]
@@ -170,8 +179,59 @@ We merge the eight public FusionBench LoRA adapters (rank 16, $\alpha=32$, on th
 For transfer we use the corresponding Flan-T5-large adapters (144 layers) without changing anything.
 We use public adapters so that our numbers are comparable with published ones; their training data is the GLUE training sets, disjoint from the validation sets used here.
 
-\paragraph{Evaluation protocol.}
-We follow FusionBench: text-to-text generation with its prompts, greedy decoding, exact-match accuracy (Spearman's $\rho$ for STS-B), averaged over the eight tasks.
+\paragraph{Dataset and data inspection.}
+We evaluate on the English GLUE benchmark (\texttt{nyu-mll/glue})~\cite{wang2018glue}, which aggregates eight natural language understanding corpora distributed under their original academic licenses for research use.
+Because official GLUE test labels are held behind an external evaluation server, FusionBench and prior merging papers evaluate on the public validation splits (\texttt{validation\_matched} for MNLI); Table~\ref{tab:glue} summarizes sample counts, label distributions, and metrics.
+Inspecting the data reveals four practical issues that affect merging evaluation:
+(1)~\emph{Duplicates and overlaps:} CoLA contains 4 duplicate validation texts and 16 exact text overlaps between train and validation, and STS-B contains 2 and 6, respectively (zero in the other six tasks).
+(2)~\emph{Scale and class imbalance:} adapter training sizes span two orders of magnitude (2.5k on RTE to 393k on MNLI), while validation sizes range from 277 (RTE) and 408 (MRPC) to 40{,}430 (QQP), so the two smallest tasks dominate variance in the unweighted eight-task mean. CoLA (69.1\% acceptable), MRPC (68.4\% yes), and QQP (63.2\% no) are class-imbalanced, and MNLI covers only in-domain matched genres.
+(3)~\emph{Compute feasibility:} capping the dev half at 1{,}000 examples per task (5{,}047 total) keeps per-run evaluation fast on free T4 GPUs while leaving the 29{,}910-example test half uncapped.
+(4)~\emph{Prompt artifacts:} we copy FusionBench's prompt templates verbatim (Table~\ref{tab:examples}), including minor typos (\texttt{"Answere"}) and the STS-B prompt mentioning scale 1--5 while ground-truth labels span 0.0--5.0, so that scores remain directly comparable with published baselines.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the eight GLUE tasks, dev/test splits, and validation label distributions.}
+\label{tab:glue}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrcll}
+\toprule
+Task & Task type & Train & Full val & Dev / Test & Validation label distribution & Metric \\
+\midrule
+CoLA  & Acceptability & 8{,}551   & 1{,}043  & 521 / 522       & 69.1\% acceptable, 30.9\% unacceptable & Acc (MCC) \\
+MNLI  & 3-class NLI   & 392{,}702 & 9{,}815  & 1{,}000 / 4{,}909 & 35.4\% ent., 31.8\% neu., 32.7\% con. & Acc \\
+MRPC  & Paraphrase    & 3{,}668   & 408      & 203 / 205       & 68.4\% yes, 31.6\% no & Acc \\
+QNLI  & QA-NLI        & 104{,}743 & 5{,}463  & 1{,}000 / 2{,}732 & 49.5\% yes, 50.5\% no & Acc \\
+QQP   & Paraphrase    & 363{,}846 & 40{,}430 & 1{,}000 / 20{,}216 & 36.8\% yes, 63.2\% no & Acc \\
+RTE   & 2-class NLI   & 2{,}490   & 277      & 138 / 139       & 52.7\% yes, 47.3\% no & Acc \\
+SST-2 & Sentiment     & 67{,}349  & 872      & 436 / 436       & 50.9\% positive, 49.1\% negative & Acc \\
+STS-B & Similarity    & 5{,}749   & 1{,}500  & 749 / 751       & Continuous 0.0--5.0 (mean 2.36, med.\ 2.6) & $\rho$ ($(\rho+r)/2$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Representative FusionBench prompt--target examples from the GLUE validation sets.}
+\label{tab:examples}
+\setlength{\tabcolsep}{4pt}\scriptsize
+\begin{tabular}{lp{0.66\textwidth}l}
+\toprule
+Task & Input prompt & Target \\
+\midrule
+CoLA & Indicate if the following sentence is grammatically correct or not: ``The sailors rode the breeze clear of the rocks.''. Answere `acceptable' or `unacceptable'. & \texttt{acceptable} \\
+MNLI & Does the premise: `The new rights are nice enough' logically imply, contradict, or is neutral to the hypothesis: `Everyone really likes the newest benefits '? Answere with `entailment', `contradiction', or `neutral'. & \texttt{neutral} \\
+STS-B & Consider the sentences `A man with a hard hat is dancing.' and `A man wearing a hard hat is dancing.'. On a scale from 1 (completely different) to 5 (completely similar), rate the similarity. & \texttt{5.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Evaluation protocol and metrics.}
+We follow FusionBench: text-to-text generation with its prompts (\texttt{max\_length=512}, \texttt{max\_new\_tokens=6}, greedy decoding), exact-match accuracy for classification, and Spearman's $\rho$ for STS-B, averaged over the eight tasks (higher is better for all metrics).
+Accuracy alone has two notable limitations here:
+first, it masks minority-class collapse on imbalanced tasks---inspecting Flan-T5-base CoLA predictions shows that both the pretrained model and the individual CoLA adapter output \texttt{acceptable} on all 1{,}043 examples (69.1\% accuracy, 0.0~MCC), and merged models still score near zero MCC (ICW: 1.8, SWUDI-A: 2.5);
+second, strict string matching penalizes near-miss label wordings (e.g., the pretrained model emits \texttt{"contradict"} instead of \texttt{"contradiction"} on 356 MNLI examples).
+We therefore also report \textbf{GLUE avg} as a supporting metric, which uses Matthews correlation (MCC) for CoLA and $\frac12(\rho+r)$ (Spearman and Pearson) for STS-B.
 FusionBench and the merging papers evaluate on the GLUE validation sets, which they also use to choose hyperparameters.
 To prevent test-set tuning we split every validation set once, stratified by label (seed 2026), into a \emph{dev} half used for every decision (capped at 1{,}000 examples per task, 5{,}047 in total) and a \emph{test} half used only for the final comparison (29{,}910 examples).
 We also report the full validation sets (\emph{full}) for comparison with published numbers.
@@ -182,11 +242,11 @@ Differences are tested with a paired bootstrap over examples (1{,}000 resamples,
 Task Arithmetic ($\lambda=0.3$, FusionBench default), TSV-M ($\lambda=1$), a Tikhonov-regularized closed-form WUDI ($\gamma=0.02\lambda_{\max}$, our earlier variant), SWUDI-A, and the pretrained and individually fine-tuned models.
 SWUDI-A is a line-by-line port of the authors' released code; it reproduces the published score (83.00 vs.\ 82.98).
 
-\paragraph{Compute.}
+\paragraph{Compute and environment.}
 Merging runs on CPU in float64 (about one minute per method for Flan-T5-base).
 Evaluation runs in float32 on a single NVIDIA T4 (Kaggle): about 7 minutes per configuration on the full validation sets for Flan-T5-base and 25 minutes for Flan-T5-large.
+Our reference environment uses Python~3.10+, PyTorch~2.5.1, Transformers~4.46.3, Datasets~3.1.0, and NumPy~1.26.4 (noting that exact $A_0$ replay in Sec.~\ref{sec:a0} depends on PyTorch's RNG implementation).
 Code, job lists, per-example predictions and the split indices are released with the report.
-
 % ---------------------------------------------------------------------------
 \section{Results and Analysis}
 \label{sec:results}
@@ -195,37 +255,39 @@ Table~\ref{tab:main} reports Flan-T5-base.
 ICW reaches 85.03 on the test half and 83.71 on the full validation sets, against 84.38 and 83.00 for SWUDI-A.
 The paired bootstrap gives $+0.66$ $[+0.04,+1.29]$ ($P(\Delta>0)=0.983$) on test and $+0.71$ $[+0.26,+1.18]$ ($P=0.997$) on full.
 ICW also improves over the Tikhonov variant ($+0.96$ $[+0.42,+1.54]$ on test) and TSV-M.
+On the supporting GLUE average, ICW ($\beta=\frac12$) likewise leads SWUDI-A (76.01 vs.\ 75.31 on test; 75.26 vs.\ 74.69 on full).
 It closes 90\% of the gap between the pretrained model and the individual adapters on the full sets (SWUDI-A: 82\%).
 
 \begin{table}[t]
 \centering
-\caption{Flan-T5-base, eight-task merging. Per-task scores on the full GLUE validation sets (FusionBench protocol) and averages on the dev half, the held-out test half and the full sets. $^\dagger$our port of the released code (paper: 82.98).}
+\caption{Flan-T5-base, eight-task merging. Per-task scores on the full GLUE validation sets (FusionBench protocol), averages on the dev half, held-out test half and full sets, and the supporting GLUE average on full (CoLA MCC, STS-B $(\rho+r)/2$). $^\dagger$our port of the released code (paper: 82.98).}
 \label{tab:main}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccc|ccc}
+\begin{tabular}{lcccccccc|cccc}
 \toprule
-Method & CoLA & MNLI & MRPC & QNLI & QQP & RTE & SST2 & STSB & dev & test & full \\
+Method & CoLA & MNLI & MRPC & QNLI & QQP & RTE & SST2 & STSB & dev & test & full & GLUE \\
 \midrule
-Pretrained & 69.1 & 56.5 & 76.2 & 88.4 & 82.1 & 80.1 & 91.2 & 62.2 & 75.73 & 75.96 & 75.74 \\
-Individual (upper ref.) & 69.1 & 82.7 & 85.5 & 90.9 & 84.0 & 84.5 & 92.9 & 87.4 & 83.42 & 85.92 & 84.64 \\
+Pretrained & 69.1 & 56.5 & 76.2 & 88.4 & 82.1 & 80.1 & 91.2 & 62.2 & 75.73 & 75.96 & 75.74 & 67.17 \\
+Individual (upper ref.) & 69.1 & 82.7 & 85.5 & 90.9 & 84.0 & 84.5 & 92.9 & 87.4 & 83.42 & 85.92 & 84.64 & 75.98 \\
 \midrule
-Task Arithmetic & 68.8 & 55.2 & 78.7 & 89.8 & 83.7 & 79.1 & 91.5 & 72.4 & 76.41 & 78.51 & 77.39 \\
-TSV-M & 69.4 & 78.5 & 82.6 & 90.3 & 83.2 & 78.3 & 92.5 & 84.4 & 81.15 & 83.87 & 82.41 \\
-WUDI + Tikhonov & 69.3 & 79.7 & 80.9 & 90.0 & 83.5 & 81.2 & 92.7 & 85.8 & 81.90 & 84.07 & 82.89 \\
-SWUDI-A$^\dagger$ & 68.9 & 80.0 & \textbf{83.3} & 89.7 & 83.3 & 80.9 & 92.5 & 85.3 & 81.85 & 84.38 & 83.00 \\
+Task Arithmetic & 68.8 & 55.2 & 78.7 & 89.8 & 83.7 & 79.1 & 91.5 & 72.4 & 76.41 & 78.51 & 77.39 & 70.00 \\
+TSV-M & \textbf{69.4} & 78.5 & 82.6 & 90.3 & 83.2 & 78.3 & 92.5 & 84.4 & 81.15 & 83.87 & 82.41 & 74.57 \\
+WUDI + Tikhonov & 69.3 & 79.7 & 80.9 & 90.0 & 83.5 & \textbf{81.2} & 92.7 & \textbf{85.8} & 81.90 & 84.07 & 82.89 & 74.99 \\
+SWUDI-A$^\dagger$ & 68.9 & 80.0 & \textbf{83.3} & 89.7 & 83.3 & 80.9 & 92.5 & 85.3 & 81.85 & 84.38 & 83.00 & 74.69 \\
 \midrule
-ICW, $\beta=1$ & 69.1 & 82.2 & 83.1 & 90.7 & 83.5 & 80.9 & \textbf{93.0} & 85.5 & 82.46 & 84.85 & 83.50 \\
-ICW, $\beta=\frac12$ (ours) & 69.1 & \textbf{83.1} & 82.8 & \textbf{91.0} & \textbf{83.9} & \textbf{81.2} & \textbf{93.0} & 85.6 & \textbf{82.55} & \textbf{85.03} & \textbf{83.71} \\
+ICW, $\beta=1$ & 69.1 & 82.2 & 83.1 & 90.7 & 83.5 & 80.9 & \textbf{93.0} & 85.5 & 82.46 & 84.85 & 83.50 & 75.04 \\
+ICW, $\beta=\frac12$ (ours) & 69.1 & \textbf{83.1} & 82.8 & \textbf{91.0} & \textbf{83.9} & \textbf{81.2} & \textbf{93.0} & 85.6 & \textbf{82.55} & \textbf{85.03} & \textbf{83.71} & \textbf{75.26} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \paragraph{Where the gain comes from.}
-Fig.~\ref{fig:delta} breaks the difference to SWUDI-A down by task.
-MNLI ($+3.1$), QNLI ($+1.2$) and QQP ($+0.6$) improve with confidence intervals excluding zero; MRPC ($-0.5$) and RTE ($+0.4$) are within noise, and these two small sets (408 and 277 examples) dominate the variance of the average.
-On MNLI the merged model matches the individual adapter (83.1 vs.\ 82.7).
-The three tasks that benefit have the largest training sets (105k--393k examples); a plausible explanation is that their learned $\Delta A_i$ carry the most input information, but we have not tested this directly.
+Fig.~\ref{fig:delta} breaks the full-set difference over SWUDI-A down by task: bars above zero favor ICW, and error bars that do not cross zero indicate statistically reliable gains under the 95\% paired bootstrap.
+Comparing the blue (Flan-T5-base) and red (Flan-T5-large) bars shows that the same pattern transfers across model scales.
+On Flan-T5-base, MNLI ($+3.1$), QNLI ($+1.2$) and QQP ($+0.6$) improve reliably, bringing the merged MNLI score on par with the individual adapter (83.1 vs.\ 82.7); on Flan-T5-large, these three tasks plus STS-B ($+1.3$) drive the overall gain.
+By contrast, MRPC ($-0.5$) and RTE ($+0.4$ base, $-1.1$ large) exhibit the tallest error bars crossing zero because their validation sets are small (408 and 277 examples), dominating the variance of the unweighted average.
+The tasks that consistently benefit have the largest training sets (105k--393k examples); a plausible explanation is that their learned $\Delta A_i$ carry the most input information, though we have not tested this directly.
 
 \begin{figure}[t]
 \centering
@@ -240,7 +302,9 @@ Changing only SWUDI-A's base point to the mean lowers the score (83.87), so the 
 Estimating $A_0$ by the mean of the task matrices instead of the exact replay collapses the model (75.36; MNLI drops to 29.3): the mean also removes the drift that all tasks share, which is input information.
 With the estimated $A_0$ and the SWUDI base point $\theta_0=\sum_i\tau_i$ the dev score is 58.3; with the exact $A_0$, zero and mean base points give 82.40 and 82.46 on dev, and we use the mean.
 Using $\Delta A_i^\top\Delta A_i$ without the $B_i$ weighting is close (84.72).
-Fig.~\ref{fig:beta} shows the dev score as a function of $\beta$: any $\beta\in[0.25,1]$ beats SWUDI-A, with a flat optimum between 0.25 and 0.5.
+Fig.~\ref{fig:beta} plots the dev average as $\beta$ varies from $0$ to $1$ with the mean base point, against the dashed SWUDI-A reference (81.85).
+At $\beta=0$ (WUDI's uncorrected proxy with the mean base point), performance drops to 81.34, below SWUDI-A; mixing in the corrected proxy immediately lifts the score to 82.60 at $\beta=0.25$ and 82.55 at $\beta=0.5$, before a slight dip at $\beta=0.75$ (82.08) and 82.46 at $\beta=1$.
+Thus every $\beta\in[0.25,1]$ outperforms SWUDI-A, with a flat plateau across $[0.25,0.5]$ that balances suppressing $A_0$'s dominance in $C$ against preserving coverage of input directions accessed through $B_i A_0$.
 
 \begin{table}[t]
 \centering
@@ -274,29 +338,58 @@ SWUDI-A + LiNeS depth scaling (0.3$\to$1) & 84.52 & 81.1 \\
 To test whether the gain depends on the particular set of eight tasks, we merge random 4-task subsets.
 On ten dev subsets, ICW ($\beta=\frac12$) beats SWUDI-A on 8 (mean $+0.43$) and the $\beta=1$ variant on 8 (mean $+0.15$); this experiment is how we chose $\beta=\frac12$ before evaluating it on test.
 On six test subsets it wins 4 of 6 (mean $+0.39$; differences $-0.24$, $+1.03$, $+0.42$, $+1.10$, $-0.17$, $+0.21$).
-Subsets containing MRPC are where losses occur.
+The two test losses occur when drops on the small tasks (RTE $-1.44$ in one subset; MRPC $-1.95$ in a subset without MNLI) outweigh the gains on the remaining tasks.
 
 \subsection{Transfer to Flan-T5-large}
 Table~\ref{tab:large} applies all methods to Flan-T5-large with the configurations chosen on Flan-T5-base.
-ICW again ranks first (88.77 vs.\ 88.33 for SWUDI-A; $+0.44$ $[-0.02,+0.90]$, $P=0.967$), with the same per-task pattern: MNLI $+3.1$, STS-B $+1.3$, QQP $+0.6$ and QNLI $+0.6$ are reliable gains, while RTE and MRPC decrease slightly.
+ICW again ranks first on the primary FusionBench average (88.77 vs.\ 88.33 for SWUDI-A; $+0.44$ $[-0.02,+0.90]$, $P=0.967$), with the same per-task pattern: MNLI $+3.1$, STS-B $+1.3$, QQP $+0.6$ and QNLI $+0.6$ are reliable gains, while RTE and MRPC decrease slightly.
+Under the supporting GLUE average, however, ICW and SWUDI-A are nearly tied (84.98 vs.\ 84.94), because SWUDI-A achieves higher CoLA MCC (53.0 vs.\ 49.3), offsetting ICW's gains on the remaining tasks.
 
 \begin{table}[t]
 \centering
-\caption{Flan-T5-large (full validation sets), no re-tuning.}
+\caption{Flan-T5-large (full validation sets), no re-tuning. Avg.\ is the primary FusionBench average; GLUE is the supporting GLUE average (CoLA MCC, STS-B $(\rho+r)/2$).}
 \label{tab:large}
-\setlength{\tabcolsep}{3pt}\small
-\begin{tabular}{lccccccccc}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc|c}
 \toprule
-Method & CoLA & MNLI & MRPC & QNLI & QQP & RTE & SST2 & STSB & Avg. \\
+Method & CoLA & MNLI & MRPC & QNLI & QQP & RTE & SST2 & STSB & Avg. & GLUE \\
 \midrule
-Pretrained & 73.7 & 56.6 & 82.4 & 91.1 & 85.5 & 85.6 & 94.3 & 87.5 & 82.08 \\
-Individual & 80.2 & 88.5 & 89.2 & 94.4 & 87.2 & 91.7 & 95.2 & 90.9 & 89.65 \\
+Pretrained & 73.7 & 56.6 & 82.4 & 91.1 & 85.5 & 85.6 & 94.3 & 87.5 & 82.08 & 76.67 \\
+Individual & 80.2 & 88.5 & 89.2 & 94.4 & 87.2 & 91.7 & 95.2 & 90.9 & 89.65 & 85.95 \\
 \midrule
-Task Arithmetic & 76.9 & 85.4 & 85.3 & 93.9 & 85.8 & 88.1 & 95.2 & 87.8 & 87.30 \\
-TSV-M & 79.1 & 87.7 & 88.2 & 93.9 & 85.8 & 87.0 & 95.8 & 89.1 & 88.32 \\
-WUDI + Tikhonov & 79.9 & 87.0 & 87.0 & 93.5 & 85.5 & 89.2 & 95.4 & 88.6 & 88.27 \\
-SWUDI-A & 80.1 & 85.4 & 88.5 & 93.3 & 85.5 & 89.9 & 95.9 & 88.1 & 88.33 \\
-ICW, $\beta=\frac12$ (ours) & 79.7 & 88.5 & 88.0 & 93.9 & 86.1 & 88.8 & 95.6 & 89.4 & \textbf{88.77} \\
+Task Arithmetic & 76.9 & 85.4 & 85.3 & 93.9 & 85.8 & 88.1 & 95.2 & 87.8 & 87.30 & 82.87 \\
+TSV-M & 79.1 & 87.7 & 88.2 & 93.9 & 85.8 & 87.0 & 95.8 & 89.1 & 88.32 & 84.38 \\
+WUDI + Tikhonov & 79.9 & 87.0 & 87.0 & 93.5 & 85.5 & 89.2 & 95.4 & 88.6 & 88.27 & 84.66 \\
+SWUDI-A & 80.1 & 85.4 & 88.5 & 93.3 & 85.5 & 89.9 & 95.9 & 88.1 & 88.33 & 84.94 \\
+ICW, $\beta=\frac12$ (ours) & 79.7 & 88.5 & 88.0 & 93.9 & 86.1 & 88.8 & 95.6 & 89.4 & \textbf{88.77} & \textbf{84.98} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Error analysis}
+\label{sec:error}
+To understand where ICW helps and where it still fails, we inspect per-class predictions and individual errors on the full validation sets against SWUDI-A.
+On Flan-T5-base MNLI (9{,}815 examples), SWUDI-A emits 42 off-vocabulary numeric outputs leaked from the STS-B regression format (e.g., \texttt{"1.2"}, \texttt{"0"}, \texttt{"1.6"}, \texttt{"4.5"}), whereas ICW produces zero invalid outputs.
+More broadly, SWUDI-A strongly over-predicts \texttt{entailment} on both base (recall 90.3\% entailment vs.\ 77.2\% neutral and 71.6\% contradiction) and large (95.0\% vs.\ 76.7\% and 83.5\%).
+ICW restores \texttt{contradiction} recall by $+7.9$ points on base (79.5\%) and $+7.3$ points on large (90.8\%, near the individual adapter's 92.5\%), and \texttt{neutral} recall by $+4.4$ and $+5.1$ points (81.6\% and 81.8\%), at a smaller cost to \texttt{entailment} recall ($-2.5$ and $-2.4$ points); on base MNLI this yields 517 fixes against 216 regressions.
+By contrast, on the small paraphrase and entailment sets MRPC and RTE, prediction flips are few and nearly symmetric (base full: 7 fixes vs.\ 9 regressions on MRPC; 10 vs.\ 9 on RTE).
+
+Table~\ref{tab:errors} shows four representative qualitative cases from Flan-T5-base: ICW fixes cross-task numeric leakage on MNLI and non-answer traps on QNLI, yet remains vulnerable to high lexical overlap in false-positive MRPC and RTE pairs.
+
+\begin{table}[t]
+\centering
+\caption{Representative success and failure cases comparing SWUDI-A and ICW ($\beta=\frac12$) on Flan-T5-base (full validation sets).}
+\label{tab:errors}
+\setlength{\tabcolsep}{3pt}\scriptsize
+\begin{tabular}{llp{0.35\textwidth}lll}
+\toprule
+Case & Task & Input pair & Gold & SWUDI-A & ICW \\
+\midrule
+Success & MNLI & Premise: ``Per week?'' / Hyp.: ``Every day.'' & \texttt{contradiction} & \texttt{0} & \texttt{contradiction} \\
+Success & QNLI & Q: ``Of what form are Sophie Germain primes?'' / S: ``Prime numbers of this form are known as factorial primes.'' & \texttt{no} & \texttt{yes} & \texttt{no} \\
+Failure & MRPC & S1: ``Corixa shares rose 54 cents to \$7.74 yesterday on the Nasdaq Stock Market.'' / S2: ``Shares of Corixa rose 54 cents, or about 8 percent, to close at \$7.74.'' & \texttt{no} & \texttt{no} & \texttt{yes} \\
+Failure & RTE & S1: ``Despite Bjork making her first live performance in two years, the crowd of 10,000 people was only half of what the hall in the Tokyo suburb of Makuhari could hold.'' / S2: ``10,000 people live in Tokyo.'' & \texttt{no} & \texttt{no} & \texttt{yes} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -304,7 +397,7 @@ ICW, $\beta=\frac12$ (ours) & 79.7 & 88.5 & 88.0 & 93.9 & 86.1 & 88.8 & 95.6 & 8
 \subsection{Unsuccessful attempts}
 We report variants explored on dev that did not help:
 the SWUDI filter with the rank ratio and stopping time tuned in~\cite{wei2026swudi} for CLIP (79.86 on dev);
-LiNeS depth scaling on top of ICW (82.06 vs.\ 82.55);
+LiNeS depth scaling on top of ICW (82.42 vs.\ 82.55 for $\beta=\frac12$; 81.86--82.06 vs.\ 82.46 for $\beta=1$);
 other truncation rules (entropy; $K$ scaled by 0.75, 1.5 or 2);
 global scales 0.9 and 1.1;
 using the SWUDI-A or TSV-M solution as base point;
@@ -331,7 +424,9 @@ Recovering that initialization and removing it from the proxy improves SWUDI-A o
 Directions for future work are estimating $A_0$ when the seed is unknown, testing adapters trained from independent seeds, and extending the evaluation to decoder-only models.
 
 \paragraph{Disclosure of AI assistance.}
-\todo{State which parts used AI assistance (e.g.\ translation and language editing of this report, code assistance) as required by the course. The authors remain responsible for all content.}
+AI assistants were used during this project for brainstorming and feedback on research ideas and experimental design, as well as for assisting with code implementation, debugging, and English language editing of this report.
+No proprietary AI models or external APIs were used to generate task predictions or replace any component of the merging and evaluation pipeline.
+All code, experimental results, citations, and claims were independently verified by the authors, who take full responsibility for all content.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}

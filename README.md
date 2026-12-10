@@ -1,6 +1,14 @@
 # Initialization-Corrected Data-Free Merging of LoRA Adapters
 
-CO3133 Deep Learning and Applications — course project (HCMUT, semester 252).
+CO3133 Deep Learning and Applications — course project (HCMUT, semester 261).
+
+## Authors
+
+- Bui Dinh Phuc (2312664)
+- Nguyen Canh Nguyen (2312357)
+- Nguyen Ba Nam (2312167)
+- Pham Hong Nhan (2312449)
+- Pham Quang Nhat (2312485)
 
 Data-free merging methods such as WUDI and SWUDI use each task vector `τ_i` as a stand-in for the
 unknown input covariance of its task. For LoRA, `τ_i = s·B_i·A_i` and `A_i` stays close to its random
