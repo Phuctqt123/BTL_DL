@@ -122,10 +122,16 @@ def proxy_optimal_scale(layer, Wm, pool, a0):
     return num / max(den, 1e-12)
 
 
-def depth_factor(layer, a, b):
+def _block(layer):
     m = re.search(r"\.block\.(\d+)\.", layer)
-    i = int(m.group(1)) if m else 0
-    return a + (b - a) * i / 11.0
+    return int(m.group(1)) if m else 0
+
+
+LAST_BLOCK = max(_block(l) for l in LAYERS)  # 11 for Flan-T5-base, 23 for Flan-T5-large
+
+
+def depth_factor(layer, a, b):
+    return a + (b - a) * _block(layer) / max(LAST_BLOCK, 1)
 
 
 def build(job, pool=None):

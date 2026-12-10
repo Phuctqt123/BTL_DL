@@ -85,8 +85,11 @@ Flan-T5-large:
 
 ```bash
 python run_jobs.py kaggle/jobs/jobs_large_full.json --base-model google/flan-t5-large \
-    --adapter-tpl "tanganke/flan-t5-large_glue-{t}_lora-16" --batch-size 32
+    --adapter-tpl "tanganke/flan-t5-large_glue-{t}_lora-16" --batch-size 32 --out-dir results_large
 ```
+
+`run_jobs.py` skips a job whose result file already exists (so an interrupted run can be resumed);
+delete the file, or use another `--out-dir`, to re-run it.
 
 All experiments were actually run on free Kaggle T4 GPUs:
 

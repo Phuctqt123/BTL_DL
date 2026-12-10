@@ -116,10 +116,11 @@ def icw(entries, A0=None, lam=1.0, proxy="tau", init="sum", rank_rule="psqrt", r
     truncation) and change only the Gram proxy:
         proxy='tau' : G_i = (s B_i dA_i)^T (s B_i dA_i) / ||.||^2   (exact analogue of WUDI)
         proxy='dA'  : G_i = dA_i^T dA_i / ||dA_i||^2               (unweighted input span)
-    The weights stay 1/||tau_i||^2 with tau_i the full update, as in WUDI.
+    Every G_i is trace-normalised and all tasks get weight 1. This is the same per-task
+    normalisation as WUDI, whose weight 1/||tau_i||^2 times tau_i^T tau_i is also a
+    unit-trace Gram; only the matrix inside the trace changes.
     """
     taus = deltas_of(entries)
-    w = [1.0 / max(float(np.sum(t * t)), 1e-12) for t in taus]
     grams = []
     for e in entries:
         dA = e["A"] - A0
