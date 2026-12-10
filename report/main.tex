@@ -178,7 +178,7 @@ The rank rule, the solver and the global scale ($1$) are those of SWUDI-A; ICW a
 \paragraph{Models and adapters.}
 We merge the eight public FusionBench LoRA adapters (rank 16, $\alpha=32$, on the \texttt{q} and \texttt{v} projections; 72 layers) of Flan-T5-base~\cite{chung2022flan,tang2024fusionbench}, each fine-tuned on one GLUE task~\cite{wang2018glue}: CoLA, MNLI, MRPC, QNLI, QQP, RTE, SST-2, STS-B.
 For transfer we use the corresponding Flan-T5-large adapters (144 layers) without changing anything.
-We use public adapters so that our numbers are comparable with published ones; their training data is the GLUE training sets, disjoint from the validation sets used here.
+We use public adapters so that our numbers are comparable with published ones; their training data is the official GLUE training splits, separate from the validation splits used here apart from a handful of duplicated texts (see below).
 
 \paragraph{Dataset and data inspection.}
 We evaluate on the English GLUE benchmark (\texttt{nyu-mll/glue})~\cite{wang2018glue}, which aggregates eight natural language understanding corpora distributed under their original academic licenses for research use.
@@ -413,7 +413,7 @@ None improved over ICW on dev by more than noise.
 \item \textbf{Known initialization.} ICW needs $A_0$. We recovered it by replaying a seeded initializer, which requires knowing (or searching) the library, its version and the seed; for adapters from unknown sources this may fail. With an estimated $A_0$ the method collapses.
 \item \textbf{Scope.} We evaluate one benchmark family (Flan-T5 on GLUE, eight tasks) with LoRA on attention projections. Decoder-only LLMs, generative tasks, vision models and adapters trained from different seeds are untested; with independent seeds the shared-subspace effect we exploit should be weaker.
 \item \textbf{Size of the effect.} The improvement over SWUDI-A is about 0.5--0.7 points and comes from three tasks. On MRPC and RTE ICW does not help, and 2 of 6 test subsets favour SWUDI-A.
-\item \textbf{Protocol.} The test half was evaluated twice (Sec.~\ref{sec:setup}); our full-set numbers follow the FusionBench practice and partly overlap with the data used for design decisions.
+\item \textbf{Protocol.} The test half was evaluated twice (Sec.~\ref{sec:setup}). The MNLI/MRPC trade-off that led us to try $\beta=\frac12$ was first noticed on the test subsets of the $\beta=1$ variant; $\beta$ itself was then chosen on dev subsets only. Our full-set numbers follow the FusionBench practice and partly overlap with the data used for design decisions.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
