@@ -246,7 +246,7 @@ SWUDI-A is a line-by-line port of the authors' released code; it reproduces the 
 \paragraph{Compute and environment.}
 Merging runs on CPU in float64 (about one minute per method for Flan-T5-base).
 Evaluation runs in float32 on a single NVIDIA T4 (Kaggle): about 7 minutes per configuration on the full validation sets for Flan-T5-base and 25 minutes for Flan-T5-large.
-Our reference environment uses Python~3.10+, PyTorch~2.5.1, Transformers~4.46.3, Datasets~3.1.0, and NumPy~1.26.4 (noting that exact $A_0$ replay in Sec.~\ref{sec:a0} depends on PyTorch's RNG implementation).
+Our reference environment is Python 3.10+ with PyTorch 2.5.1, Transformers 4.46.3, Datasets 3.1.0 and NumPy 1.26.4; the exact $A_0$ replay of Sec.~\ref{sec:a0} depends on PyTorch's random number generator.
 Code, job lists, per-example predictions and the split indices are released with the report.
 % ---------------------------------------------------------------------------
 \section{Results and Analysis}
